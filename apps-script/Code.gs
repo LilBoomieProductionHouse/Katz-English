@@ -31,14 +31,15 @@ function newPassword() {
   return pw.slice(0, 4) + '-' + pw.slice(4, 8) + '-' + pw.slice(8);
 }
 
-const TAB = {registration: 'Registrations', result: 'Results', enrolment: 'Enrolments'};
+const TAB = {registration: 'Registrations', result: 'Results', mathsResult: 'Maths Results', enrolment: 'Enrolments'};
 
 // Column order and labels. Any other field is added as a new column at the end.
 const COLS = {
   registration: ['receivedAt', 'id', 'name', 'nick', 'phone', 'email', 'dob', 'age', 'grade', 'gender', 'school',
-    'lineId', 'instagram', 'tiktok', 'goal', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion'],
+    'lineId', 'instagram', 'tiktok', 'goal', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion', 'subject'],
   result: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'form', 'total', 'level', 'levelNoHelp', 'skills',
     'cps', 'helpers', 'writing', 'answers', 'minutes', 'uneven', 'away', 'pasted', 'startedAt', 'finishedAt', 'summary'],
+  mathsResult: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'total', 'level', 'summary'],
   enrolment: ['receivedAt', 'id', 'name', 'nick', 'phone', 'email', 'dob', 'age', 'grade', 'gender', 'school', 'lineId', 'instagram', 'tiktok',
     'goal', 'course', 'mode', 'times', 'note', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion'],
 };
@@ -49,7 +50,7 @@ const LABEL = {receivedAt: 'Received', id: 'ID', rid: 'Registration ID', name: '
   course: 'Course', mode: 'Mode', times: 'Times', note: 'Note', form: 'Form', total: 'Score', level: 'Level',
   levelNoHelp: 'Level without 50/50', skills: 'Skills', cps: 'Checkpoints', helpers: 'Helpers', writing: 'Writing', answers: 'Answers',
   minutes: 'Minutes per stage', uneven: 'Uneven profile', away: 'Left the page', pasted: 'Pasted text', startedAt: 'Started',
-  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail'};
+  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail', subject: 'First test'};
 // Kept as text so Sheets does not drop a leading 0 or turn them into dates or numbers.
 const TEXT = {phone: 1, parentContact: 1, lineId: 1, dob: 1, id: 1, rid: 1};
 const SKIP = {type: 1, website: 1, reg: 1, page: 1, sentAt: 1};
@@ -61,7 +62,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.action) return out(teacher(d));
     if (!TAB[d.type] || d.website) return out({ok: false});
-    if (d.type === 'result' && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
+    if ((d.type === 'result' || d.type === 'mathsResult') && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
     d.receivedAt = new Date();
     write(d);
     notify(d);
@@ -191,6 +192,9 @@ function notify(d) {
   let subject, body;
   if (d.type === 'result') {
     subject = `Katz Level Check: ${name} · ${d.level || ''} · ${d.total || ''}/40`;
+    body = (d.summary || JSON.stringify(d, null, 2)) + `\n\n${contact}`;
+  } else if (d.type === 'mathsResult') {
+    subject = `Katz Maths Check: ${name} · ${d.level || ''} · ${d.total || ''}`;
     body = (d.summary || JSON.stringify(d, null, 2)) + `\n\n${contact}`;
   } else if (d.type === 'enrolment') {
     subject = `New enrolment: ${name} · ${d.course || ''}`;

@@ -6,6 +6,23 @@ window.KATZ = {
   LINE_ID: 'boombalmkub',
   PHONE: '065 329 9193',
   CONSENT_VERSION: '2026-12-14',
+  // Turn on when the maths placement test is in maths-test/index.html.
+  MATHS_READY: false,
+  // One registration covers both tests; each test keeps its own saved progress.
+  TESTS: {
+    english: {label: 'อังกฤษ', en: 'English', tutor: 'ครูบูม', path: 'test/index.html', save: 'katz-level-check-v1', done: 'katz-done-english', color: '#5B2DB0'},
+    maths: {label: 'คณิต', en: 'Maths', tutor: 'ครูบิ๊ก', path: 'maths-test/index.html', save: 'katz-maths-v1', done: 'katz-done-maths', color: '#0E7C74'},
+  },
+};
+// 'done', 'saved' (started, progress kept on this device), 'new' or 'soon'.
+KATZ.testState = function (s) {
+  const t = KATZ.TESTS[s];
+  if (s === 'maths' && !KATZ.MATHS_READY) return 'soon';
+  try {
+    if (localStorage.getItem(t.done)) return 'done';
+    if (localStorage.getItem(t.save)) return 'saved';
+  } catch (e) {}
+  return 'new';
 };
 
 // Send one record to the teacher's private Google Sheet.
