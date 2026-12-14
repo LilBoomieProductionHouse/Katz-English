@@ -247,7 +247,7 @@ const KEY = 'katz-level-check-v1', AKEY = 'katz-level-check-attempts';
 const SWAPS = 3, FIFTIES = 2;
 // teacher contact: set TEACHER_EMAIL to the address that should receive results by email
 const TEACHER_EMAIL = '';
-const LINE_ADD = 'https://line.me/ti/p/0PMoLnliS-', LINE_ID = 'boombalmkub', PHONE = '065 329 9193';
+const LINE_ADD = 'https://line.me/ti/p/0PMoLnliS-', LINE_ID = 'boombalmkub', PHONES = ['065 329 9193', '061 946 2541'];
 const GRADES = ['', 'Primary (ป.1–6)', 'Lower secondary (ม.1–3)', 'Upper secondary (ม.4–6)', 'University student (มหาวิทยาลัย)', 'Working adult (วัยทำงาน)'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TH = s => `<span class="th" lang="th">${esc(s)}</span>`;
@@ -856,13 +856,13 @@ Writing Part 2 (${nw2} words):\n${st.essay2.trim() || '(not attempted)'}`;
    <div class="card cta"><h3>Your next step with Katz English · ${TH('ก้าวต่อไปกับ Katz English')}</h3>
    <p>A course that fits your level and goal: ${TH('คอร์สที่เหมาะกับระดับและเป้าหมายของคุณ')}</p>
    <ul class="plan">${plan(sc.lvl, st.goal, st.grade).map(x => `<li>${esc(x[0])} ${TH(x[1])}</li>`).join('')}<li>In class, P'Boom starts with the skill you need most and feedback on your writing. ${TH('ในคลาส พี่บูมจะเริ่มจากทักษะที่ควรฝึกเพิ่ม และคอมเมนต์งานเขียนของคุณ')}</li></ul>
-   <p class="fine">P'Boom · TOEIC 960, CU-TEP 104, CEFR C1 · 13+ years of exam tutoring · online or at Katz × Korat, Khok Sung market. ${TH('พี่บูม · TOEIC 960 · CU-TEP 104 · ติวสอบมากว่า 13 ปี · เรียนออนไลน์ หรือที่ Katz × Korat ตลาดโคกสูง')}</p>
+   <p class="fine">P'Boom · TOEIC 960, CU-TEP 104, CEFR C2 · 13+ years of exam tutoring · online or at Katz × Korat, Khok Sung market. ${TH('พี่บูม · TOEIC 960 · CU-TEP 104 · ติวสอบมากว่า 13 ปี · เรียนออนไลน์ หรือที่ Katz × Korat ตลาดโคกสูง')}</p>
    ${SITE ? `<a class="btn go wide" href="../index.html#price">See courses &amp; prices · ดูคอร์สและราคา</a>
    <a class="btn ghost wide" style="margin-top:10px" href="../enrol.html?course=${encodeURIComponent('ลองเรียน')}">Enrol · สมัครเรียน</a>
    <a class="btn ghost wide" style="margin-top:10px" href="${LINE_ADD}" target="_blank" rel="noopener">Book a speaking check on LINE · ทักไลน์นัดทดสอบพูด</a>`
    : `<a class="btn go wide" href="${LINE_ADD}" target="_blank" rel="noopener">Book a 5–8 min speaking check on LINE · ทักไลน์นัดทดสอบพูด + ปรึกษาคอร์ส</a>
-   <a class="btn ghost wide" style="margin-top:10px" href="tel:${PHONE.replace(/ /g, '')}">Call ${PHONE} · โทร</a>`}
-   <p class="fine">LINE ID: ${LINE_ID}</p></div>
+   ${PHONES.map(ph => `<a class="btn ghost wide" style="margin-top:10px" href="tel:${ph.replace(/ /g, '')}">Call ${ph} · โทร</a>`).join('')}`}
+   <p class="fine">Free 30-minute trial class. ${TH('ทดลองเรียนฟรี 30 นาที')} · LINE ID: ${LINE_ID} · ${PHONES.join(' / ')}</p></div>
    ${SITE ? `<details class="card" ${st.submitted === true ? '' : 'open'}><summary><h3>Want a copy? · ${TH('ขอสำเนาผล')}</h3></summary>${sendCard}</details>` : ''}
    <button class="skip" id="new">New student on this device · คนถัดไปเริ่มใหม่</button>
    <p class="fine">Want to know which ones you missed? Message P'Boom on LINE. ${TH('อยากรู้ว่าพลาดข้อไหน? ทักไลน์ พี่บูมอธิบายให้ได้')}</p>`;
