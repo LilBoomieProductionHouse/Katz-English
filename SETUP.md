@@ -5,7 +5,7 @@
 2. Repository name: `katz-english`. Choose **Public** (the site is public; student data never goes in it). Leave everything else empty. Click **Create repository**.
 3. Give Claude access to it: https://github.com/apps/claude/installations/select_target → your account → add `katz-english`.
 4. Tell Claude "repo is ready". Claude uploads the site and turns on GitHub Pages.
-   The site will be at **https://lilboomieproductionhouse.github.io/katz-english/** (your own domain can replace this later).
+   The site will be at **https://lilboomieproductionhouse.github.io/Katz-English/** (your own domain can replace this later).
 
 ## 2. Google Sheet (your private teacher dashboard)
 1. Go to https://sheets.new and name the sheet **Katz English Records**.
