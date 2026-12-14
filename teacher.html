@@ -95,10 +95,11 @@ async function load() {
 function lvlPill(l) { return l ? `<span class="pill">${esc(l)}</span>` : ''; }
 function when(t) { const d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}); }
 
-function renderList() {
-  const res = (data.results || []).slice().reverse();
+function renderList(kind) {
+  const ma = kind === 'maths', res = ((ma ? data.maths : data.results) || []).slice().reverse();
   $('#detail').hidden = true; const L = $('#list'); L.hidden = false;
-  L.innerHTML = `<h2>ผลแบบทดสอบ · Test results</h2>
+  L.innerHTML = `<div class="tabs noprint" style="margin-bottom:12px"><button aria-pressed="${!ma}" onclick="location.hash='#'">อังกฤษ · English (${(data.results || []).length})</button><button aria-pressed="${ma}" onclick="location.hash='#maths'">คณิต · Maths (${(data.maths || []).length})</button></div>
+   <h2>ผลแบบทดสอบ${ma ? 'คณิต · Maths' : 'อังกฤษ · English'} results</h2>
    <p class="lead" style="margin-bottom:0">${res.length} attempts · ${data.registrations} sign-ups · ยังไม่ตรวจ ${res.filter(r => !r.Reviewed).length}</p>
    <div class="bar2 noprint"><input id="q" type="search" placeholder="ค้นหาชื่อ · Search name" aria-label="Search"><select id="fl" aria-label="Filter"><option value="">ทั้งหมด · All</option><option value="new">ยังไม่ตรวจ · Not reviewed</option><option value="done">ตรวจแล้ว · Reviewed</option></select><button class="btn ghost" id="rf" style="color:var(--p)">รีเฟรช · Refresh</button></div>
    <div class="scroll"><table class="list"><thead><tr><th>นักเรียน · Student</th><th>ระดับ · Level</th><th>คะแนน</th><th class="hide-s">ชั้น · Grade</th><th class="hide-s">ส่งเมื่อ · Sent</th><th>สถานะ</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -106,12 +107,12 @@ function renderList() {
   const draw = () => {
     const q = $('#q').value.toLowerCase(), f = $('#fl').value;
     $('#tb').innerHTML = res.filter(r => (!q || (r.Name + ' ' + r.Nickname).toLowerCase().includes(q)) && (!f || (f === 'new' ? !r.Reviewed : !!r.Reviewed)))
-      .map(r => `<tr class="r" data-row="${+r.row}" tabindex="0"><td><b>${esc(r.Name)}</b>${r.Nickname ? ' · ' + esc(r.Nickname) : ''}<br><span class="fine">${esc(r.Goal || '')}</span></td><td>${lvlPill(r['Final level'] || r.Level)}${r['Final level'] ? '<br><span class="fine">test: ' + esc(r.Level) + '</span>' : ''}</td><td>${esc(r.Score)}/40</td><td class="hide-s">${esc(r.Grade)}</td><td class="hide-s">${when(r.Received)}</td><td>${r.Reviewed ? '<span class="pill ok">ตรวจแล้ว</span>' : '<span class="pill w">รอตรวจ</span>'}</td></tr>`).join('');
+      .map(r => `<tr class="r" data-row="${+r.row}" tabindex="0"><td><b>${esc(r.Name)}</b>${r.Nickname ? ' · ' + esc(r.Nickname) : ''}<br><span class="fine">${esc(r.Goal || '')}</span></td><td>${lvlPill(r['Final level'] || r.Level)}${ma && r['Level name'] ? '<br><span class="fine">' + esc(r['Level name']) + '</span>' : ''}${r['Final level'] ? '<br><span class="fine">test: ' + esc(r.Level) + '</span>' : ''}</td><td>${esc(r.Score)}${ma ? '' : '/40'}</td><td class="hide-s">${esc(r.Grade)}</td><td class="hide-s">${when(r.Received)}</td><td>${r.Reviewed ? '<span class="pill ok">ตรวจแล้ว</span>' : '<span class="pill w">รอตรวจ</span>'}</td></tr>`).join('');
   };
   $('#q').oninput = draw; $('#fl').onchange = draw; draw();
-  $('#rf').onclick = async () => { data = await api({action: 'list'}); renderList(); };
-  $('#tb').onclick = e => { const tr = e.target.closest('tr[data-row]'); if (tr) location.hash = 'r' + tr.dataset.row; };
-  $('#tb').onkeydown = e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-row]'); if (tr) location.hash = 'r' + tr.dataset.row; } };
+  $('#rf').onclick = async () => { data = await api({action: 'list'}); renderList(kind); };
+  $('#tb').onclick = e => { const tr = e.target.closest('tr[data-row]'); if (tr) location.hash = (ma ? 'm' : 'r') + tr.dataset.row; };
+  $('#tb').onkeydown = e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-row]'); if (tr) location.hash = (ma ? 'm' : 'r') + tr.dataset.row; } };
 }
 
 async function testData() {
@@ -162,7 +163,7 @@ async function renderDetail(row) {
   if (+r['Pasted text'] > 0) flags.push(`วางข้อความในงานเขียน ${esc(r['Pasted text'])} ครั้ง · pasted text into writing`);
   if (r['Uneven profile'] && r['Uneven profile'] !== 'false' && r['Uneven profile'] !== 'no') flags.push('ผลแต่ละทักษะห่างกันมาก · uneven skill profile: check in the speaking test');
   if (r['Level without 50/50'] && r['Level without 50/50'] !== r.Level) flags.push(`ถ้าไม่ใช้ 50/50 ระดับคือ ${esc(r['Level without 50/50'])}`);
-  L.innerHTML = `<p class="noprint"><a href="#">← กลับรายชื่อ · Back to list</a> · <a href="javascript:print()">พิมพ์ / PDF · Print</a></p>
+  L.innerHTML = `<p class="noprint"><a href="#">← กลับรายชื่ออังกฤษ · Back to English list</a> · <a href="javascript:print()">พิมพ์ / PDF · Print</a></p>
    <div class="card"><h2 style="font-size:30px">${esc(r.Name)} ${r.Nickname ? '<span class="th">· ' + esc(r.Nickname) + '</span>' : ''}</h2>
    <p class="th" style="margin:4px 0 14px">ส่งเมื่อ ${when(r.Received)} · Form ${esc(r.Form)} · ID ${esc(r['Registration ID'])}</p>
    <div class="kv"><div>ระดับจากแบบทดสอบ<b>${esc(r.Level)}</b></div><div>คะแนน<b>${esc(r.Score)} / 40</b></div><div>ชั้น · Grade<b>${esc(r.Grade || g.Grade)}</b></div><div>เป้าหมาย · Goal<b>${esc(r.Goal || g.Goal || '-')}</b></div>
@@ -197,10 +198,54 @@ async function renderDetail(row) {
   scrollTo(0, 0);
 }
 
+const STRANDS = {N: 'จำนวนและพีชคณิต · Number & algebra', G: 'การวัดและเรขาคณิต · Measurement & geometry', D: 'สถิติและความน่าจะเป็น · Data & probability', R: 'การให้เหตุผลและแก้ปัญหา · Reasoning'};
+async function renderMaths(row) {
+  const L = $('#detail'); $('#list').hidden = true; L.hidden = false;
+  L.innerHTML = '<p>กำลังโหลด… · Loading…</p>';
+  const j = await api({action: 'get', row, tab: 'maths'});
+  if (!j.ok) { L.innerHTML = '<p class="card">ไม่พบข้อมูล · Not found. <a href="#maths">กลับ · Back</a></p>'; return; }
+  const r = j.result, g = j.registration || {}, st = J(r.Strands) || {}, help = J(r.Helpers) || {}, ch = J(r.Challenge), nx = J(r['Next topics']) || [], path = J(r.Path) || [], mins = J(r['Minutes per stage']) || [];
+  const items = J(r['Item detail']) || [];
+  const flags = [];
+  if (+r['Left the page'] > 0) flags.push(`ออกจากหน้าแบบทดสอบ ${esc(r['Left the page'])} ครั้ง · left the page`);
+  if (r['Level with helpers'] && r['Level with helpers'] !== r.Level) flags.push(`ถ้านับตัวช่วย ระดับคือ ${esc(r['Level with helpers'])}`);
+  if ((help.notLearned || []).length) flags.push(`กด "ยังไม่เคยเรียน" ${help.notLearned.length} ข้อ`);
+  L.innerHTML = `<p class="noprint"><a href="#maths">← กลับรายชื่อคณิต · Back to Maths list</a> · <a href="javascript:print()">พิมพ์ / PDF · Print</a></p>
+   <div class="card"><span class="pill" style="background:#E3F4F1;color:#0E7C74">คณิต · Maths</span><h2 style="font-size:30px">${esc(r.Name)} ${r.Nickname ? '<span class="th">· ' + esc(r.Nickname) + '</span>' : ''}</h2>
+   <p class="th" style="margin:4px 0 14px">ส่งเมื่อ ${when(r.Received)} · ครั้งที่ ${esc(r.Attempt || 1)} · ID ${esc(r['Registration ID'])}</p>
+   <div class="kv"><div>ระดับจากแบบทดสอบ<b>${esc(r.Level)}</b></div><div>ชื่อระดับ<b>${esc(r['Level name'] || '-')}</b></div><div>คะแนน<b>${esc(r.Score)}</b></div><div>ชั้น · Grade<b>${esc(r.Grade || g.Grade)}</b></div><div>เป้าหมาย · Goal<b>${esc(r.Goal || g.Goal || '-')}</b></div>
+   <div>โทร<b>${g.Phone ? `<a href="tel:${esc(String(g.Phone).replace(/[^0-9+]/g, ''))}">${esc(g.Phone)}</a>` : '-'}</b></div><div>อีเมล<b>${esc(r.Email || g.Email || '-')}</b></div><div>LINE / IG / TikTok<b>${esc([g.LINE, g.Instagram, g.TikTok].filter(Boolean).join(' · ') || '-')}</b></div>
+   <div>อายุ · โรงเรียน<b>${esc(g.Age || '-')} · ${esc(g.School || '-')}</b></div>
+   ${g['Under 20'] === 'yes' ? `<div>ผู้ปกครอง (ยินยอมแล้ว)<b>${esc(g['Parent name'])} · ${esc(g['Parent contact'])}</b></div>` : ''}</div>
+   ${flags.length ? `<div class="flagbox"><b>สิ่งที่ควรดู · Check</b><br>${flags.join('<br>')}</div>` : ''}</div>
+   <div class="card"><h3>สาระ · Strands</h3>${Object.keys(STRANDS).filter(k => st[k]).map(k => `<div class="sk2"><span>${STRANDS[k]}</span><i><span style="width:${st[k].n ? Math.round(st[k].c / st[k].n * 100) : 0}%"></span></i><b>${esc(st[k].c)}/${esc(st[k].n)}</b></div>`).join('')}
+   <p class="fine">เส้นทางระดับ · Path: ${path.map(esc).join(' → ') || '-'} (เริ่มที่ ${esc(r['Start level'] || '-')}) · เวลา (วินาที/นาที): ${mins.map(esc).join(' · ') || '-'} · พัก ${esc(r.Breaks || 0)} ครั้ง</p>
+   <p><b>หัวข้อที่ควรเรียนต่อ · Next topics:</b> ${nx.map(esc).join(' · ') || '-'}</p>
+   <p class="fine">Challenge: ${ch ? `${esc(ch.band)} · ${'★'.repeat(+ch.stars || 0)}${'☆'.repeat(Math.max(0, (ch.n || 5) - (+ch.stars || 0)))}` : 'ไม่ได้ทำ · not taken'} · ตัวช่วย: 50/50 ${(help.fifty || []).length}, สลับข้อ ${(help.swaps || []).length}, สูตร ${(help.formula || []).length}</p></div>
+   <form class="card noprint" id="mk"><h3>ครูบันทึก · Teacher notes</h3>
+    <label for="fl2">ระดับสุดท้าย · Final level</label><input id="fl2" value="${esc(r['Final level'] || '')}" placeholder="เช่น Level 4">
+    <label for="nt">บันทึกครู · Notes</label><textarea id="nt" rows="3">${esc(r['Teacher notes'] || '')}</textarea>
+    <button class="btn go" style="margin-top:12px">บันทึก · Save</button> <span id="mkm" class="fine" role="status"></span>
+    ${r.Reviewed ? `<p class="fine">ตรวจล่าสุด ${when(r.Reviewed)}</p>` : ''}</form>
+   <div class="card"><h3>รายข้อ · Every question</h3>
+    <div class="tabs noprint" id="tabs"><button aria-pressed="true" data-f="">ทั้งหมด ${items.length}</button><button aria-pressed="false" data-f="bad">ผิด / ไม่ตอบ ${items.filter(x => !x.ok).length}</button>${[1,2,3].map(s => `<button aria-pressed="false" data-f="s${s}">ด่าน ${s}</button>`).join('')}</div>
+    <div class="scroll"><table class="items"><thead><tr><th>ข้อ</th><th>ระดับ</th><th>สาระ · หัวข้อ</th><th>นักเรียนตอบ</th><th>เฉลย</th><th></th></tr></thead><tbody id="it"></tbody></table></div></div>`;
+  const drawItems = f => { $('#it').innerHTML = items.filter(x => !f || (f === 'bad' ? !x.ok : 's' + x.stage === f)).map(x => `<tr class="${x.ok ? '' : 'bad'}"><td>${esc(x.id)}</td><td>${esc(x.lv)}</td><td class="q">${esc(x.strand)} · ${esc(x.topic)}${x.mistake ? `<br><span class="fine">${esc(x.mistake)}</span>` : ''}</td><td>${x.ans === null || x.ans === undefined ? '—' : esc(x.ans)}${x.fifty ? ' <span class="pill w">50/50</span>' : ''}${x.swapped ? ' <span class="pill w">สลับ</span>' : ''}${x.nl ? ' <span class="pill w">ยังไม่เคยเรียน</span>' : ''}${x.secs ? ` <span class="fine">${esc(x.secs)}s</span>` : ''}</td><td>${esc(x.key)}</td><td>${x.ok ? '<span class="pill ok">✓</span>' : x.ans === null || x.ans === undefined ? '<span class="pill">–</span>' : '<span class="pill no">✗</span>'}</td></tr>`).join(''); };
+  drawItems('');
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawItems(b.dataset.f); };
+  $('#mk').onsubmit = async e => {
+    e.preventDefault(); const m = $('#mkm'); m.textContent = 'กำลังบันทึก… · Saving…';
+    try { const s = await api({action: 'mark', tab: 'maths', row, finalLevel: $('#fl2').value, notes: $('#nt').value});
+      m.textContent = s.ok ? 'บันทึกแล้ว ✓ · Saved' : 'บันทึกไม่สำเร็จ · Not saved'; if (s.ok) data = await api({action: 'list'}); }
+    catch (err) { m.textContent = 'บันทึกไม่สำเร็จ · Not saved'; }
+  };
+  scrollTo(0, 0);
+}
+
 function route() {
   if (!data) return;
-  const m = /^#r(\d+)$/.exec(location.hash);
-  if (m) renderDetail(+m[1]).catch(() => {}); else renderList();
+  const m = /^#r(\d+)$/.exec(location.hash), mm = /^#m(\d+)$/.exec(location.hash);
+  if (m) renderDetail(+m[1]).catch(() => {}); else if (mm) renderMaths(+mm[1]).catch(() => {}); else renderList(location.hash === '#maths' ? 'maths' : '');
 }
 addEventListener('hashchange', route);
 if (pw) load().catch(() => logout());

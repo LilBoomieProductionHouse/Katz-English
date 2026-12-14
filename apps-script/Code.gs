@@ -39,7 +39,8 @@ const COLS = {
     'lineId', 'instagram', 'tiktok', 'goal', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion', 'subject'],
   result: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'form', 'total', 'level', 'levelNoHelp', 'skills',
     'cps', 'helpers', 'writing', 'answers', 'minutes', 'uneven', 'away', 'pasted', 'startedAt', 'finishedAt', 'summary'],
-  mathsResult: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'total', 'level', 'summary'],
+  mathsResult: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'total', 'level', 'levelName', 'levelWithHelp', 'startLevel', 'path',
+    'strands', 'nextTopics', 'challenge', 'helpers', 'stageScores', 'byLevel', 'minutes', 'breaks', 'away', 'attempt', 'note', 'startedAt', 'finishedAt', 'summary', 'items'],
   enrolment: ['receivedAt', 'id', 'name', 'nick', 'phone', 'email', 'dob', 'age', 'grade', 'gender', 'school', 'lineId', 'instagram', 'tiktok',
     'goal', 'course', 'mode', 'times', 'note', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion'],
 };
@@ -50,7 +51,8 @@ const LABEL = {receivedAt: 'Received', id: 'ID', rid: 'Registration ID', name: '
   course: 'Course', mode: 'Mode', times: 'Times', note: 'Note', form: 'Form', total: 'Score', level: 'Level',
   levelNoHelp: 'Level without 50/50', skills: 'Skills', cps: 'Checkpoints', helpers: 'Helpers', writing: 'Writing', answers: 'Answers',
   minutes: 'Minutes per stage', uneven: 'Uneven profile', away: 'Left the page', pasted: 'Pasted text', startedAt: 'Started',
-  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail', subject: 'First test'};
+  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail', subject: 'First test', levelName: 'Level name', levelWithHelp: 'Level with helpers', startLevel: 'Start level', path: 'Path',
+  strands: 'Strands', nextTopics: 'Next topics', challenge: 'Challenge', stageScores: 'Stage scores', byLevel: 'By level', breaks: 'Breaks', attempt: 'Attempt'};
 // Kept as text so Sheets does not drop a leading 0 or turn them into dates or numbers.
 const TEXT = {phone: 1, parentContact: 1, lineId: 1, dob: 1, id: 1, rid: 1};
 const SKIP = {type: 1, website: 1, reg: 1, page: 1, sentAt: 1};
@@ -85,15 +87,16 @@ function teacher(d) {
     Utilities.sleep(800);
     return {ok: false, error: 'auth'};
   }
-  if (d.action === 'list') return {ok: true, results: rows('result').map(summary), registrations: rows('registration').length};
+  const T = d.tab === 'maths' ? 'mathsResult' : 'result';
+  if (d.action === 'list') return {ok: true, results: rows('result').map(summary), maths: rows('mathsResult').map(summary), registrations: rows('registration').length};
   if (d.action === 'get') {
-    const r = rows('result').find(x => String(x.row) === String(d.row));
+    const r = rows(T).find(x => String(x.row) === String(d.row));
     if (!r) return {ok: false, error: 'not-found'};
     const reg = rows('registration').filter(x => x['Registration ID'] === r['Registration ID'] || x.ID === r['Registration ID']).pop() || null;
     return {ok: true, result: r, registration: reg};
   }
   if (d.action === 'mark') {
-    const sh = sheet('result');
+    const sh = sheet(T);
     const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
     const row = +d.row;
     if (!(row >= 2 && row <= sh.getLastRow())) return {ok: false, error: 'not-found'};
@@ -121,7 +124,7 @@ function rows(type) {
 }
 
 function summary(r) {
-  const keep = ['row', 'Received', 'Registration ID', 'Name', 'Nickname', 'Grade', 'Goal', 'Form', 'Score', 'Level', 'Level without 50/50', 'Skills', 'Reviewed', 'Final level', 'Writing mark'];
+  const keep = ['row', 'Received', 'Registration ID', 'Name', 'Nickname', 'Grade', 'Goal', 'Form', 'Score', 'Level', 'Level without 50/50', 'Skills', 'Reviewed', 'Final level', 'Writing mark', 'Level name'];
   const o = {};
   keep.forEach(k => { if (r[k] !== undefined) o[k] = r[k]; });
   return o;

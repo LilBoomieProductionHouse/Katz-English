@@ -45,7 +45,7 @@
  <h3>เริ่มจากวิชาไหน? · Which test first?</h3>
  <fieldset class="pick" aria-label="เลือกวิชาที่จะทำก่อน">
   <label class="en"><input type="radio" name="subject" value="english" checked>อังกฤษ · ครูบูม<small>4 ด่าน: ไวยากรณ์ อ่าน ฟัง เขียน · 30–40 นาที</small></label>
-  <label class="ma"><input type="radio" name="subject" value="maths" disabled>คณิต · ครูบิ๊ก <span class="soon">เร็ว ๆ นี้</span><small>ระหว่างนี้ <a href="enrol.html?course=คณิต · ทดลองเรียนฟรี">จองทดลองเรียนคณิตฟรี</a></small></label>
+  <label class="ma"><input type="radio" name="subject" value="maths">คณิต · ครูบิ๊ก<small>ตามระดับชั้น · รู้ผลทันที</small></label>
  </fieldset>
  <h3>ลงทะเบียนก่อนเริ่ม · Register to start</h3>
  <p class="reqnote"><span class="req">*</span> = ต้องกรอก · required</p>
@@ -98,7 +98,7 @@
 (function(){
  const f=document.getElementById('f'), m=document.getElementById('msg'), b=f.querySelector('button[type=submit]');
  KATZ.bindParent(f);
- const pc=new URLSearchParams(location.search).get('course'); if(pc&&f.course){ const o=[...f.course.options].find(o=>o.text.startsWith(pc))||[...f.course.options].find(o=>o.text.includes(pc)); if(o) o.selected=true; }
+ const pc0=new URLSearchParams(location.search).get('course'), pc=({'คณิตศาสตร์':'คณิต · ทดลองเรียนฟรี','คณิต':'คณิต · ทดลองเรียนฟรี','อังกฤษ':'อังกฤษ · ทดลองเรียนฟรี'})[pc0]||pc0; if(pc&&f.course){ const o=[...f.course.options].find(o=>o.text.startsWith(pc))||[...f.course.options].find(o=>o.text.includes(pc)); if(o) o.selected=true; }
  f.addEventListener('submit', async e=>{
   e.preventDefault();
   const d=KATZ.collect(f);
@@ -113,7 +113,8 @@
  });
 })();
 </script><script>
-{const f=document.getElementById('f'),s=new URLSearchParams(location.search).get('s');
+{const f=document.getElementById('f'),q=new URLSearchParams(location.search),s=q.get('s');
+ if(q.get('new')){try{localStorage.removeItem('katz-reg')}catch(e){}}
  if(s&&f.subject){const x=[...f.subject].find(i=>i.value===s&&!i.disabled);if(x)x.checked=true}
  const r=(()=>{try{return JSON.parse(localStorage.getItem('katz-reg')||'null')}catch(e){return null}})();
  if(r&&r.id){const c=document.getElementById('resume'),a=document.getElementById('racts');document.getElementById('rn').textContent=r.nick||r.name||'';

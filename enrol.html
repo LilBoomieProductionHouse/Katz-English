@@ -94,7 +94,7 @@
 (function(){
  const f=document.getElementById('f'), m=document.getElementById('msg'), b=f.querySelector('button[type=submit]');
  KATZ.bindParent(f);
- const pc=new URLSearchParams(location.search).get('course'); if(pc&&f.course){ const o=[...f.course.options].find(o=>o.text.startsWith(pc))||[...f.course.options].find(o=>o.text.includes(pc)); if(o) o.selected=true; }
+ const pc0=new URLSearchParams(location.search).get('course'), pc=({'คณิตศาสตร์':'คณิต · ทดลองเรียนฟรี','คณิต':'คณิต · ทดลองเรียนฟรี','อังกฤษ':'อังกฤษ · ทดลองเรียนฟรี'})[pc0]||pc0; if(pc&&f.course){ const o=[...f.course.options].find(o=>o.text.startsWith(pc))||[...f.course.options].find(o=>o.text.includes(pc)); if(o) o.selected=true; }
  f.addEventListener('submit', async e=>{
   e.preventDefault();
   const d=KATZ.collect(f);

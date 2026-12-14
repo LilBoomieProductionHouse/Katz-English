@@ -7,7 +7,7 @@ window.KATZ = {
   PHONE: '065 329 9193',
   CONSENT_VERSION: '2026-12-14',
   // Turn on when the maths placement test is in maths-test/index.html.
-  MATHS_READY: false,
+  MATHS_READY: true,
   // One registration covers both tests; each test keeps its own saved progress.
   TESTS: {
     english: {label: 'อังกฤษ', en: 'English', tutor: 'ครูบูม', path: 'test/index.html', save: 'katz-level-check-v1', done: 'katz-done-english', color: '#5B2DB0'},
