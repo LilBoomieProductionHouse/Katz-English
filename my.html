@@ -73,12 +73,12 @@
   $('#in').hidden=true;$('#me').hidden=false;
   $('#hi').textContent=r.nick||r.name||''; $('#mygrade').textContent=[r.name!==r.nick?r.name:'',r.grade].filter(Boolean).join(' · '); $('#code').textContent=r.id;
   const word={done:'ทำเสร็จแล้ว ✓',saved:'ทำค้างไว้ ทำต่อได้',new:'ยังไม่เริ่ม',soon:'เร็ว ๆ นี้'};
-  $('#subs').innerHTML=['english','maths'].map(k=>{const t=KATZ.TESTS[k],st=KATZ.testState(k),res=server&&server[k]||[],last=res[res.length-1];
+  $('#subs').innerHTML=['english','maths'].map(k=>{const t=KATZ.TESTS[k],st=KATZ.testState(k),res=server&&server[k]||[],last=res[res.length-1],pg=(server&&server.progress||[]).find(x=>x.subject===k&&!x.finished);
    const href=k==='english'?'test/index.html?rid='+encodeURIComponent(r.id)+'&name='+encodeURIComponent(r.name||'')+'&nick='+encodeURIComponent(r.nick||'')+'&grade='+encodeURIComponent(r.grade||'')+'&goal='+encodeURIComponent(r.goal||'')+'&email='+encodeURIComponent(r.email||''):t.path;
    const btn=st==='soon'?'':`<a class="btn go" href="${href}" style="background:${t.color};color:#fff;box-shadow:none">${st==='done'?'ดูผล / ทำอีกครั้ง':st==='saved'?'ทำต่อจากข้อเดิม →':'เริ่มวัดระดับ →'}</a>`;
    return `<article class="card subj-card ${k==='english'?'en':'ma'}"><span class="subj ${k==='english'?'en':'ma'}">${t.label} · ${t.tutor}</span>
-    <h3>${last?esc(last.level)+(last.name?' <small>'+esc(last.name)+'</small>':''):word[st]}</h3>
-    <p class="fine">${last?`คะแนน ${esc(last.score)} · ส่งเมื่อ ${when(last.at)}${last.reviewed?' · ครูตรวจแล้ว ✓':' · รอครูตรวจ'}${res.length>1?` · ทำมาแล้ว ${res.length} ครั้ง`:''}`:st==='saved'?'คำตอบบันทึกไว้บนเครื่องนี้':'ฟรี รู้ผลทันที'}</p>${btn}</article>`}).join('');
+    <h3>${last?esc(last.level)+(last.name?' <small>'+esc(last.name)+'</small>':''):(st==='new'&&pg?'ทำค้างไว้':word[st])}</h3>
+    <p class="fine">${last?`คะแนน ${esc(last.score)} · ส่งเมื่อ ${when(last.at)}${last.reviewed?' · ครูตรวจแล้ว ✓':' · รอครูตรวจ'}${res.length>1?` · ทำมาแล้ว ${res.length} ครั้ง`:''}`:st==='saved'?'คำตอบบันทึกไว้บนเครื่องนี้':pg?`ทำค้างไว้ ${esc(pg.answered)} ข้อ บนอีกเครื่อง · กลับไปทำต่อที่เครื่องเดิม หรือเริ่มใหม่ที่นี่`:'ฟรี รู้ผลทันที'}</p>${btn}</article>`}).join('');
  }
  async function sync(){const r=KATZ.me(); if(!r||!r.phone) return show(null); $('#sync').textContent='กำลังโหลดผลล่าสุด…';
   try{const j=await KATZ.api({action:'student',phone:r.phone,code:r.id}); if(j.ok){show(j);$('#sync').textContent='';} else {show(null);$('#sync').textContent='';}}catch(e){show(null);$('#sync').textContent='';}}
