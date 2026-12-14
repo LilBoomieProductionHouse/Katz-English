@@ -88,5 +88,21 @@ KATZ.api = async function (body) {
 KATZ.me = function () { try { const r = JSON.parse(localStorage.getItem('katz-reg') || 'null'); return r && r.id ? r : null; } catch (e) { return null; } };
 // Sign out on this device: forget the student and their unfinished answers here (results stay with the teacher).
 KATZ.signOut = function () {
-  try { ['katz-reg', 'katz-done-english', 'katz-done-maths'].concat(Object.values(KATZ.TESTS).map(t => t.save)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { ['katz-reg', 'katz-tok', 'katz-done-english', 'katz-done-maths'].concat(Object.values(KATZ.TESTS).map(t => t.save)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+};
+
+// Signed-in session (30 days) from the account login.
+KATZ.token = function () { try { return localStorage.getItem('katz-tok') || ''; } catch (e) { return ''; } };
+KATZ.saveSession = function (j) {
+  try {
+    if (j.token) localStorage.setItem('katz-tok', j.token);
+    if (j.reg) { const old = KATZ.me() || {}; localStorage.setItem('katz-reg', JSON.stringify(Object.assign(old.id === j.reg.id ? old : {}, j.reg))); }
+  } catch (e) {}
+};
+// Show/hide buttons for password boxes: <button type="button" data-show="id">.
+KATZ.pwToggles = function (root) {
+  (root || document).querySelectorAll('[data-show]').forEach(b => b.onclick = () => {
+    const i = document.getElementById(b.dataset.show), on = i.type === 'password';
+    i.type = on ? 'text' : 'password'; b.textContent = on ? 'ซ่อน' : 'แสดง'; b.setAttribute('aria-pressed', on);
+  });
 };

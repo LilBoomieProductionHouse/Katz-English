@@ -59,18 +59,28 @@ const LABEL = {receivedAt: 'Received', id: 'ID', rid: 'Registration ID', name: '
   strands: 'Strands', nextTopics: 'Next topics', challenge: 'Challenge', stageScores: 'Stage scores', byLevel: 'By level', breaks: 'Breaks', attempt: 'Attempt'};
 // Kept as text so Sheets does not drop a leading 0 or turn them into dates or numbers.
 const TEXT = {phone: 1, parentContact: 1, lineId: 1, dob: 1, id: 1, rid: 1};
-const SKIP = {type: 1, website: 1, reg: 1, page: 1, sentAt: 1};
+const SKIP = {type: 1, website: 1, reg: 1, page: 1, sentAt: 1, password: 1, password2: 1, token: 1};
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.action === 'student') return out(student(d));
+    if (d.action && ACCOUNT_ACTIONS[d.action]) return out(ACCOUNT_ACTIONS[d.action](d));
+    if (d.action === 'student') {
+      const code = String(d.code || '').trim().toUpperCase();
+      if (getAcct(code)) return out({ok: false, error: 'has-password'});
+      return out(student(d));
+    }
     if (d.action) return out(teacher(d));
     if (!TAB[d.type] || d.website) return out({ok: false});
     if ((d.type === 'result' || d.type === 'mathsResult') && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
     d.receivedAt = new Date();
+    if (d.type === 'registration' && d.password && d.id) {
+      if (String(d.password).length < 8) return out({ok: false, error: 'weak'});
+      if (!getAcct(d.id)) setAcct(d.id, String(d.password));
+    }
+    delete d.password; delete d.password2;
     if (d.type === 'progress') { progress(d); return out({ok: true}); }
     write(d);
     notify(d);
@@ -88,12 +98,31 @@ function teacher(d) {
   const cache = CacheService.getScriptCache();
   const fails = +(cache.get('fails') || 0);
   if (fails >= 10) return {ok: false, error: 'locked', message: 'Too many wrong passwords. Try again in 15 minutes.'};
-  const who = TEACHERS[d.user] ? d.user : 'boom', T0 = TEACHERS[who];
-  const pw = PropertiesService.getScriptProperties().getProperty(T0.prop);
-  if (!pw || String(d.password || '') !== pw) {
+  let who = TEACHERS[d.user] ? d.user : 'boom';
+  if (d.token) {
+    const t = readToken(d.token);
+    if (!t || t.kind !== 't' || !TEACHERS[t.id] || t.ver !== teacherVer(t.id)) return {ok: false, error: 'auth'};
+    who = t.id;
+  } else if (!teacherCheck(who, d.password)) {
     cache.put('fails', String(fails + 1), 900);
     Utilities.sleep(800);
     return {ok: false, error: 'auth'};
+  }
+  const T0 = TEACHERS[who];
+  if (d.action === 'tlogin') { cache.remove('fails'); return {ok: true, token: makeToken('t', who, teacherVer(who), 12), me: {user: who, name: T0.name, subject: T0.subject}}; }
+  if (d.action === 'tpass') {
+    if (!teacherCheck(who, d.current)) return {ok: false, error: 'wrong-current'};
+    if (String(d.newPassword || '').length < 8) return {ok: false, error: 'weak'};
+    const salt = Utilities.getUuid();
+    PropertiesService.getScriptProperties().setProperty('TH_' + who, salt + ':' + hashPw(salt, d.newPassword));
+    return {ok: true, token: makeToken('t', who, teacherVer(who), 12)};
+  }
+  if (d.action === 'resetStudent') {
+    const id = String(d.rid || '').replace(/^'/, '').toUpperCase();
+    if (!rows('registration').some(x => String(x.ID).replace(/^'/, '').toUpperCase() === id)) return {ok: false, error: 'not-found'};
+    const temp = newPassword();
+    setAcct(id, temp);
+    return {ok: true, temp};
   }
   const T = d.tab === 'maths' ? 'mathsResult' : 'result';
   cache.remove('fails');
@@ -154,9 +183,109 @@ function student(d) {
   const clean2 = v => typeof v === 'string' ? v.replace(/^'/, '') : v;
   const r = {id, name: clean2(reg.Name), nick: clean2(reg.Nickname), phone: clean2(reg.Phone), email: clean2(reg.Email), dob: clean2(reg['Date of birth']), grade: clean2(reg.Grade),
     goal: clean2(reg.Goal), school: clean2(reg.School), age: reg.Age, minor: reg['Under 20'] === 'yes', consentVersion: clean2(reg['Consent version'])};
-  return {ok: true, reg: r, english: mine('result'), maths: mine('mathsResult'),
+  return {ok: true, hasPassword: !!getAcct(id), reg: r, english: mine('result'), maths: mine('mathsResult'),
     progress: rows('progress').filter(x => String(x['Registration ID']).replace(/^'/, '').toUpperCase() === id).map(x => ({subject: x.Subject, answered: x['Answered so far'], finished: x.Finished === 'yes', at: x.Received}))};
 }
+
+// ---------- accounts: salted password hashes in Script Properties, signed session tokens ----------
+function secret() {
+  const P = PropertiesService.getScriptProperties();
+  let s = P.getProperty('SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); P.setProperty('SECRET', s); }
+  return s;
+}
+function b64(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+function hashPw(salt, pw) {
+  let h = salt + '|' + String(pw);
+  for (let i = 0; i < 300; i++) h = b64(Utilities.computeHmacSha256Signature(h, secret() + salt));
+  return h;
+}
+function getAcct(id) { const v = PropertiesService.getScriptProperties().getProperty('acct_' + String(id).toUpperCase()); return v ? JSON.parse(v) : null; }
+function setAcct(id, pw) {
+  const salt = Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty('acct_' + String(id).toUpperCase(), JSON.stringify({salt, hash: hashPw(salt, pw), at: new Date().toISOString()}));
+}
+function acctOk(id, pw) { const a = getAcct(id); return !!a && hashPw(a.salt, pw) === a.hash; }
+function makeToken(kind, id, ver, hours) {
+  const exp = Date.now() + hours * 3600e3, body = [kind, id, ver, exp].join('.');
+  return body + '.' + b64(Utilities.computeHmacSha256Signature(body, secret())).slice(0, 32);
+}
+function readToken(tok) {
+  const p = String(tok || '').split('.');
+  if (p.length !== 5) return null;
+  const body = p.slice(0, 4).join('.');
+  if (b64(Utilities.computeHmacSha256Signature(body, secret())).slice(0, 32) !== p[4] || +p[3] < Date.now()) return null;
+  return {kind: p[0], id: p[1], ver: p[2]};
+}
+function studentVer(id) { const a = getAcct(id); return a ? a.hash.slice(0, 8) : 'none'; }
+function teacherVer(who) { const h = PropertiesService.getScriptProperties().getProperty('TH_' + who); return h ? h.split(':')[1].slice(0, 8) : 'plain'; }
+function teacherCheck(who, pw) {
+  const P = PropertiesService.getScriptProperties(), h = P.getProperty('TH_' + who);
+  if (h) { const [salt, hash] = h.split(':'); return hashPw(salt, pw) === hash; }
+  const plain = P.getProperty(TEACHERS[who].prop);
+  return !!plain && String(pw || '') === plain;
+}
+const regById = id => rows('registration').filter(x => String(x.ID).replace(/^'/, '').toUpperCase() === String(id).toUpperCase()).pop();
+const digitsOf = v => String(v || '').replace(/\D/g, '');
+function limited(key) {
+  const c = CacheService.getScriptCache(), n = +(c.get(key) || 0);
+  return {over: n >= 8, fail() { c.put(key, String(n + 1), 900); Utilities.sleep(600); }, clear() { c.remove(key); }};
+}
+const ACCOUNT_ACTIONS = {
+  // Sign-up from the website: stores the registration and creates the account in one call.
+  register(d) {
+    if (d.website) return {ok: false};
+    const pw = String(d.password || '');
+    if (pw.length < 8) return {ok: false, error: 'weak'};
+    if (!d.id || !d.name || !d.phone || !d.email) return {ok: false, error: 'missing'};
+    const email = String(d.email).trim().toLowerCase();
+    if (rows('registration').some(x => String(x.Email || '').toLowerCase() === email && getAcct(String(x.ID).replace(/^'/, '')))) return {ok: false, error: 'email-taken'};
+    const rec = Object.assign({}, d, {type: 'registration', receivedAt: new Date()});
+    delete rec.action; delete rec.password; delete rec.password2;
+    write(rec); notify(rec);
+    setAcct(d.id, pw);
+    return Object.assign(student({phone: d.phone, code: String(d.id).toUpperCase()}), {token: makeToken('s', String(d.id).toUpperCase(), studentVer(d.id), 24 * 30)});
+  },
+  // Sign in with email or phone + password. Siblings may share a parent's phone, so try each match.
+  login(d) {
+    const who = String(d.login || '').trim().toLowerCase(), L = limited('lf' + who);
+    if (!who || !d.password) return {ok: false, error: 'missing'};
+    if (L.over) return {ok: false, error: 'locked'};
+    const ph = digitsOf(who);
+    const regs = rows('registration').filter(x => (who.includes('@') ? String(x.Email || '').toLowerCase() === who : ph.length >= 9 && digitsOf(x.Phone).slice(-9) === ph.slice(-9)));
+    const ids = [...new Set(regs.map(x => String(x.ID).replace(/^'/, '').toUpperCase()))];
+    const id = ids.reverse().find(i => acctOk(i, d.password));
+    if (!id) { L.fail(); return {ok: false, error: ids.some(i => getAcct(i)) || !ids.length ? 'wrong' : 'no-password'}; }
+    L.clear();
+    return Object.assign(student({phone: regById(id).Phone, code: id}), {token: makeToken('s', id, studentVer(id), 24 * 30)});
+  },
+  me(d) {
+    const t = readToken(d.token);
+    if (!t || t.kind !== 's' || t.ver !== studentVer(t.id)) return {ok: false, error: 'auth'};
+    const r = regById(t.id);
+    return r ? student({phone: r.Phone, code: t.id}) : {ok: false, error: 'auth'};
+  },
+  // First password for students who registered before accounts existed (phone + student code), or change with the current password.
+  setPassword(d) {
+    if (String(d.newPassword || '').length < 8) return {ok: false, error: 'weak'};
+    let id = null;
+    if (d.token) {
+      const t = readToken(d.token);
+      if (!t || t.kind !== 's' || t.ver !== studentVer(t.id)) return {ok: false, error: 'auth'};
+      if (!acctOk(t.id, d.current)) return {ok: false, error: 'wrong-current'};
+      id = t.id;
+    } else {
+      const L = limited('sp' + digitsOf(d.phone));
+      if (L.over) return {ok: false, error: 'locked'};
+      const code = String(d.code || '').trim().toUpperCase(), r = regById(code);
+      if (!r || digitsOf(r.Phone).slice(-9) !== digitsOf(d.phone).slice(-9)) { L.fail(); return {ok: false, error: 'not-found'}; }
+      if (getAcct(code)) return {ok: false, error: 'has-password'};
+      id = code;
+    }
+    setAcct(id, d.newPassword);
+    return Object.assign(student({phone: regById(id).Phone, code: id}), {token: makeToken('s', id, studentVer(id), 24 * 30)});
+  },
+};
 
 function personRow(r) {
   const o = {};

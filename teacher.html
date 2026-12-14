@@ -35,12 +35,13 @@ tr.r{cursor:pointer}tr.r:hover td{background:#F6F0FC}
 .scroll{overflow-x:auto}
 @media(max-width:700px){table.list .hide-s{display:none}}
 @media print{header.top,.noprint,.bar2{display:none!important}body{background:#fff}.card{border:1px solid #ccc;break-inside:avoid}}
+.linkbtn{border:0;background:none;color:var(--p2);text-decoration:underline;font:inherit;font-size:13px;padding:2px 0;cursor:pointer}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat<small id="whoami">ห้องครู · Teacher portal</small></span></a>
-  <button class="btn ghost noprint" id="out" hidden style="min-height:44px;padding:4px 14px;font-size:15px">ออกจากระบบ · Log out</button>
+  <button class="btn ghost noprint" id="pwc" hidden style="min-height:44px;padding:4px 14px;font-size:15px;margin-right:8px" onclick="location.hash='#password'">เปลี่ยนรหัสผ่าน</button><button class="btn ghost noprint" id="out" hidden style="min-height:44px;padding:4px 14px;font-size:15px">ออกจากระบบ · Log out</button>
 </div></header>
 <main class="wrap" id="main">
   <section id="login" style="padding:40px 0"><div class="card narrow" style="margin:auto;max-width:440px">
@@ -63,16 +64,16 @@ const esc = v => String(v ?? '').replace(/^'/, '').replace(/[&<>"']/g, c => ({'&
 const LV = ['Pre-A1','A1','A2','B1','B2','C1'];
 const SKILL = {grammar:'Grammar · ไวยากรณ์', reading:'Reading · การอ่าน', listening:'Listening · การฟัง', sentence:'Sentence skills · ทักษะประโยค'};
 const STAGE_SKILL = ['grammar','reading','listening','sentence'];
-let pw = sessionStorage.getItem('katz-t') || '', tu = sessionStorage.getItem('katz-tu') || 'boom', data = null, DATA = null, PEOPLE = null, idle;
+let pw = '', tok = sessionStorage.getItem('katz-tt') || '', tu = sessionStorage.getItem('katz-tu') || 'boom', data = null, DATA = null, PEOPLE = null, idle;
 
 async function api(body) {
-  const r = await fetch(KATZ.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({password: pw, user: tu}, body))});
+  const r = await fetch(KATZ.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign(tok ? {token: tok} : {password: pw, user: tu}, body))});
   const j = await r.json();
   if (!j.ok && (j.error === 'auth' || j.error === 'locked')) { logout(j.error === 'locked' ? j.message : 'รหัสผ่านไม่ถูกต้อง · Wrong password'); throw new Error('auth'); }
   return j;
 }
 function logout(msg) {
-  pw = ''; data = null; PEOPLE = null; sessionStorage.removeItem('katz-t'); $('#whoami').textContent = 'ห้องครู · Teacher portal';
+  pw = ''; tok = ''; data = null; PEOPLE = null; sessionStorage.removeItem('katz-t'); sessionStorage.removeItem('katz-tt'); $('#pwc').hidden = true; $('#whoami').textContent = 'ห้องครู · Teacher portal';
   $('#list').hidden = $('#detail').hidden = true; $('#list').innerHTML = $('#detail').innerHTML = '';
   $('#login').hidden = false; $('#out').hidden = true;
   if (msg) { $('#lm').textContent = msg; $('#lm').hidden = false; }
@@ -84,14 +85,14 @@ $('#out').onclick = () => logout();
 $('#lf').onsubmit = async e => {
   e.preventDefault(); pw = $('#pw').value.trim(); tu = (document.querySelector('[name=tu]:checked') || {}).value || 'boom'; $('#lm').hidden = true;
   const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'กำลังตรวจ… · Checking…';
-  try { await load(true); sessionStorage.setItem('katz-t', pw); sessionStorage.setItem('katz-tu', tu); $('#pw').value = ''; }
+  try { tok = ''; const j = await api({action: 'tlogin'}); tok = j.token; pw = ''; sessionStorage.setItem('katz-tt', tok); sessionStorage.setItem('katz-tu', tu); $('#pw').value = ''; await load(true); }
   catch (err) { if (err.message !== 'auth') { $('#lm').textContent = 'เชื่อมต่อไม่ได้ ลองอีกครั้ง · Could not connect. Try again.'; $('#lm').hidden = false; } }
   b.disabled = false; b.textContent = 'เข้าสู่ระบบ · Log in';
 };
 
 async function load(first) {
   data = await api({action: 'list'});
-  $('#login').hidden = true; $('#out').hidden = false; touch();
+  $('#login').hidden = true; $('#out').hidden = false; $('#pwc').hidden = false; touch();
   if (data.me) $('#whoami').textContent = 'เข้าสู่ระบบ: ' + data.me.name + ' · ' + (data.me.subject === 'maths' ? 'คณิต' : 'อังกฤษ');
   if (first && !location.hash && data.me && data.me.subject === 'maths') { location.hash = '#maths'; return; }
   route();
@@ -268,10 +269,18 @@ async function renderPeople() {
   const contact = x => `${tel(x.Phone)}<br><span class="fine">${esc(x.Email || '')}${[x.LINE, x.Instagram, x.TikTok].filter(Boolean).length ? '<br>' + esc([x.LINE && 'LINE ' + x.LINE, x.Instagram && 'IG ' + x.Instagram, x.TikTok && 'TT ' + x.TikTok].filter(Boolean).join(' · ')) : ''}</span>`;
   const draw = () => {
     const q = ($('#q2').value || '').toLowerCase(), hit = x => !q || JSON.stringify(x).toLowerCase().includes(q);
-    $('#pb').innerHTML = regs.filter(hit).map(x => { const id = String(x.ID); return `<tr><td>${who(x)}<br><span class="fine">รหัส ${esc(id)}</span></td><td>${contact(x)}</td><td>${st('e', id)}</td><td>${st('m', id)}</td><td class="hide-s">${esc(x.Grade || '')}<br><span class="fine">${esc(x.School || '')} · อายุ ${esc(x.Age || '-')}</span></td><td class="hide-s">${when(x.Received)}</td></tr>`; }).join('') || '<tr><td colspan="6">ไม่มี · None</td></tr>';
+    $('#pb').innerHTML = regs.filter(hit).map(x => { const id = String(x.ID); return `<tr><td>${who(x)}<br><span class="fine">รหัส ${esc(id)}</span><br><button class="linkbtn noprint" data-reset="${esc(id)}" data-name="${esc(x.Name)}">รีเซ็ตรหัสผ่าน</button></td><td>${contact(x)}</td><td>${st('e', id)}</td><td>${st('m', id)}</td><td class="hide-s">${esc(x.Grade || '')}<br><span class="fine">${esc(x.School || '')} · อายุ ${esc(x.Age || '-')}</span></td><td class="hide-s">${when(x.Received)}</td></tr>`; }).join('') || '<tr><td colspan="6">ไม่มี · None</td></tr>';
     $('#eb').innerHTML = ens.filter(hit).map(x => `<tr><td>${who(x)}</td><td>${contact(x)}</td><td><b>${esc(x.Course || '')}</b>${x.Note ? `<br><span class="fine">${esc(x.Note)}</span>` : ''}</td><td class="hide-s">${esc(x.Mode || '')}<br><span class="fine">${esc(x.Times || '')}</span></td><td class="hide-s">${when(x.Received)}</td></tr>`).join('') || '<tr><td colspan="5">ไม่มี · None</td></tr>';
   };
   $('#q2').oninput = draw; draw();
+  L.onclick = async e => {
+    const b = e.target.closest('[data-reset]'); if (!b) return;
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'กดอีกครั้งเพื่อยืนยันรีเซ็ต'; return; }
+    b.disabled = true; b.textContent = 'กำลังรีเซ็ต…';
+    try { const j = await api({action: 'resetStudent', rid: b.dataset.reset});
+      b.outerHTML = j.ok ? `<span class="pill w" style="user-select:all">รหัสชั่วคราว: ${esc(j.temp)}</span><br><span class="fine">ส่งให้ ${esc(b.dataset.name)} ทาง LINE แล้วให้เปลี่ยนรหัสในหน้าของฉัน</span>` : '<span class="pill no">รีเซ็ตไม่สำเร็จ</span>'; }
+    catch (err) { b.textContent = 'รีเซ็ตไม่สำเร็จ'; }
+  };
   $('#rf2').onclick = async () => { PEOPLE = null; data = await api({action: 'list'}); renderPeople(); };
 }
 
@@ -309,14 +318,35 @@ async function renderProgress(row) {
   scrollTo(0, 0);
 }
 
+function renderPassword() {
+  const L = $('#detail'); $('#list').hidden = true; L.hidden = false;
+  L.innerHTML = `<p class="noprint"><a href="#">← กลับ · Back</a></p><form class="card" id="tpf" style="max-width:520px" novalidate><h2 style="font-size:28px">เปลี่ยนรหัสผ่าน · Change password</h2>
+   <p class="th">${esc(data && data.me ? data.me.name : '')} · รหัสใหม่อย่างน้อย 8 ตัวอักษร เครื่องอื่นที่เข้าไว้จะต้องเข้าสู่ระบบใหม่</p>
+   <label for="t0">รหัสผ่านปัจจุบัน</label><div class="pwrow"><input id="t0" type="password" autocomplete="current-password" required><button type="button" data-show="t0">แสดง</button></div>
+   <label for="t1">รหัสผ่านใหม่</label><div class="pwrow"><input id="t1" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-show="t1">แสดง</button></div>
+   <label for="t2">ยืนยันรหัสผ่านใหม่</label><div class="pwrow"><input id="t2" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-show="t2">แสดง</button></div>
+   <button class="btn go" style="margin-top:14px">บันทึกรหัสใหม่ · Save</button><div id="tpm" class="msg" hidden role="status"></div></form>`;
+  KATZ.pwToggles(L);
+  $('#tpf').onsubmit = async e => {
+    e.preventDefault(); const m = $('#tpm'), say = (ok, t) => { m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; m.hidden = false; };
+    if ($('#t1').value.length < 8) return say(false, 'รหัสใหม่ต้องมีอย่างน้อย 8 ตัวอักษร');
+    if ($('#t1').value !== $('#t2').value) return say(false, 'รหัสใหม่สองช่องไม่ตรงกัน');
+    try { const j = await api({action: 'tpass', current: $('#t0').value, newPassword: $('#t1').value});
+      if (j.ok) { tok = j.token; sessionStorage.setItem('katz-tt', tok); ['t0', 't1', 't2'].forEach(i => $('#' + i).value = ''); say(true, 'เปลี่ยนรหัสผ่านแล้ว ✓ · Password changed'); }
+      else say(false, j.error === 'wrong-current' ? 'รหัสผ่านปัจจุบันไม่ถูกต้อง' : 'บันทึกไม่สำเร็จ'); }
+    catch (err) { say(false, 'บันทึกไม่สำเร็จ'); }
+  };
+  scrollTo(0, 0);
+}
+
 function route() {
   if (!data) return;
   const h = location.hash, m = /^#r(\d+)$/.exec(h), mm = /^#m(\d+)$/.exec(h), pp = /^#p(\d+)$/.exec(h);
   if (m) renderDetail(+m[1]).catch(() => {}); else if (mm) renderMaths(+mm[1]).catch(() => {}); else if (pp) renderProgress(+pp[1]).catch(() => {});
-  else if (h === '#people') renderPeople().catch(() => {}); else renderList(h === '#maths' ? 'maths' : '');
+  else if (h === '#people') renderPeople().catch(() => {}); else if (h === '#password') renderPassword(); else renderList(h === '#maths' ? 'maths' : '');
 }
 addEventListener('hashchange', route);
-if (pw) load().catch(() => logout());
+if (tok) load().catch(() => logout());
 }
 </script>
 </body>

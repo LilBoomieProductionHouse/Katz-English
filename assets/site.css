@@ -268,3 +268,16 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:800;color:var(--p
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 ol.steps{padding-left:20px;margin:0 0 16px}ol.steps li{margin:4px 0}
 [hidden]{display:none!important}
+/* accounts */
+.pwrow{position:relative}.pwrow input{padding-right:76px}
+.pwrow [data-show]{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#F1EAFB;color:var(--p);border-radius:10px;padding:6px 10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pwhint{font-size:13px;color:var(--mu);margin:4px 0 0}.pwhint.ok{color:var(--ok)}
+.auth{max-width:460px;margin:0 auto}
+.auth h3{font-size:24px;margin-top:0}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EFE8F8;border-radius:14px;padding:5px;margin:0 0 18px}
+.authtabs a{text-align:center;padding:10px;border-radius:10px;font-weight:700;text-decoration:none;color:var(--p)}
+.authtabs a[aria-current]{background:#fff;box-shadow:0 2px 6px rgba(59,18,96,.12)}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--p2)}
+.banner{border:2px solid var(--g);background:#FFFBEA;border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.pick.three{grid-template-columns:1fr 1fr 1fr}.pick label.none:has(input:checked){border-color:var(--p);background:#FFFBEA}@media(max-width:600px){.pick.three{grid-template-columns:1fr 1fr}.pick.three label.none{grid-column:1/-1}}

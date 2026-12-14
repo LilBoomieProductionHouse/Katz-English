@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>หน้าของฉัน · Katz × Korat</title>
+<title>เข้าสู่ระบบ · หน้าของฉัน · Katz × Korat</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/site.css">
-<meta name="description" content="หน้าของนักเรียน Katz × Korat: ดูผลวัดระดับอังกฤษและคณิต ทำแบบทดสอบต่อ และเข้าจากเครื่องอื่นด้วยเบอร์โทรและรหัสนักเรียน">
+<meta name="description" content="เข้าสู่ระบบนักเรียน Katz × Korat: ดูผลวัดระดับอังกฤษและคณิต ทำแบบทดสอบต่อ และจัดการบัญชี">
 <meta name="theme-color" content="#3B1260">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Katz × Korat · อังกฤษกับครูบูม คณิตกับครูบิ๊ก">
-<meta property="og:title" content="หน้าของฉัน · Katz × Korat">
-<meta property="og:description" content="หน้าของนักเรียน Katz × Korat: ดูผลวัดระดับอังกฤษและคณิต ทำแบบทดสอบต่อ และเข้าจากเครื่องอื่นด้วยเบอร์โทรและรหัสนักเรียน">
+<meta property="og:title" content="เข้าสู่ระบบ · หน้าของฉัน · Katz × Korat">
+<meta property="og:description" content="เข้าสู่ระบบนักเรียน Katz × Korat: ดูผลวัดระดับอังกฤษและคณิต ทำแบบทดสอบต่อ และจัดการบัญชี">
 <meta property="og:image" content="https://lilboomieproductionhouse.github.io/Katz-English/assets/og.jpg">
 <meta property="og:locale" content="th_TH">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,80 +28,127 @@
   <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat<small>อังกฤษ · ครูบูม &nbsp;|&nbsp; คณิต · ครูบิ๊ก</small></span></a>
   <a class="hcta" href="enrol.html">ทดลองเรียนฟรี</a>
   <button class="menu" aria-expanded="false" aria-controls="nav">เมนู ☰</button>
-  <nav id="nav"><a href="english.html">อังกฤษ · ครูบูม</a><a href="maths.html">คณิต · ครูบิ๊ก</a><a href="index.html#price">ราคา</a><a href="enrol.html">สมัครเรียน</a><a href="my.html" aria-current="page">หน้าของฉัน</a><a class="cta" href="enrol.html">ทดลองเรียนฟรี</a></nav>
+  <nav id="nav"><a href="english.html">อังกฤษ · ครูบูม</a><a href="maths.html">คณิต · ครูบิ๊ก</a><a href="index.html#price">ราคา</a><a href="enrol.html">สมัครเรียน</a><a href="my.html" aria-current="page">เข้าสู่ระบบ</a><a class="cta" href="enrol.html">ทดลองเรียนฟรี</a></nav>
 </div></header>
 <main id="main">
-
 <section><div class="wrap narrow">
- <h2>หน้าของฉัน · My page</h2>
  <div id="me" hidden>
+  <h2>หน้าของฉัน · My page</h2>
+  <div class="banner" id="welcome" hidden><b>สมัครสมาชิกเรียบร้อย ยินดีต้อนรับ!</b> เลือกวิชาด้านล่างเพื่อวัดระดับฟรี หรือจองทดลองเรียนได้เลย</div>
   <div class="card idcard">
    <div><p class="th" style="margin:0">สวัสดี</p><h3 id="hi" style="font-size:28px;margin:0 0 6px"></h3><p class="fine" id="mygrade" style="margin:0"></p></div>
-   <div class="code"><span class="fine">รหัสนักเรียน · Student code</span><b id="code"></b><button class="btn ghost tint" type="button" id="copy" style="min-height:38px;padding:2px 12px;font-size:14px">คัดลอก · Copy</button></div>
-   <p class="fine" style="grid-column:1/-1;margin:0">จดหรือแคปหน้าจอรหัสนี้ไว้ ใช้คู่กับเบอร์โทรเพื่อเข้าหน้านี้จากมือถือหรือคอมเครื่องอื่น · Keep this code: with your phone number it opens your page on any device.</p>
+   <div class="code"><span class="fine">รหัสนักเรียน · Student ID</span><b id="code"></b></div>
+  </div>
+  <div class="banner" id="setpw" hidden>
+   <h3 style="margin:0 0 6px">ตั้งรหัสผ่านให้บัญชีนี้</h3>
+   <p class="fine" style="margin:0 0 10px">ตั้งครั้งเดียว แล้วเข้าสู่ระบบด้วยอีเมลหรือเบอร์โทรจากทุกเครื่อง</p>
+   <form id="spf" novalidate><div class="row">
+    <div><label for="n1">รหัสผ่านใหม่</label><div class="pwrow"><input id="n1" type="password" minlength="8" required autocomplete="new-password"><button type="button" data-show="n1">แสดง</button></div></div>
+    <div><label for="n2">ยืนยันรหัสผ่าน</label><div class="pwrow"><input id="n2" type="password" minlength="8" required autocomplete="new-password"><button type="button" data-show="n2">แสดง</button></div></div></div>
+    <button class="btn go" style="margin-top:10px">ตั้งรหัสผ่าน</button><div class="msg" id="spm" hidden role="status"></div></form>
   </div>
   <div class="subjects" id="subs"></div>
   <p id="sync" class="fine" role="status"></p>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><a class="btn go" href="enrol.html">สมัครเรียน / จองเวลาเรียน</a><button class="btn ghost tint" type="button" id="bye">ออกจากระบบบนเครื่องนี้</button></div>
-  <p class="fine" style="margin-top:10px">ออกจากระบบจะลบข้อมูลและคำตอบที่ยังทำไม่จบบนเครื่องนี้เท่านั้น ผลที่ส่งแล้วยังอยู่กับครู</p>
- </div>
- <div id="in" hidden>
-  <div class="grid two">
-   <form class="card" id="sf" novalidate>
-    <h3>เคยลงทะเบียนแล้ว · Sign in</h3>
-    <p class="fine" style="margin-top:0">ใช้เบอร์โทรที่ลงทะเบียนไว้ และรหัสนักเรียน 12 ตัว (อยู่ด้านบนของหน้าแบบทดสอบ)</p>
-    <label for="sp">เบอร์โทร · Phone<span class="req" aria-hidden="true">*</span></label><input id="sp" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="08x xxx xxxx">
-    <label for="sc">รหัสนักเรียน · Student code<span class="req" aria-hidden="true">*</span></label><input id="sc" name="code" required autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="เช่น K2DRSKKVC7FA" style="text-transform:uppercase;letter-spacing:.08em">
-    <button class="btn go" type="submit" style="width:100%;margin-top:14px">เข้าสู่ระบบ · Sign in</button>
-    <div id="smsg" class="msg" hidden role="status"></div>
-    <p class="fine">ลืมรหัส? ทัก LINE boombalmkub หรือโทร ครูบูม 065 329 9193 / ครูบิ๊ก 061 946 2541 ครูจะส่งรหัสให้หลังยืนยันตัวตน</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><a class="btn go" href="enrol.html">สมัครเรียน / จองเวลาเรียน</a></div>
+  <details class="more card" id="acct" style="margin-top:20px;padding-top:16px"><summary>บัญชีของฉัน · เปลี่ยนรหัสผ่าน · ออกจากระบบ</summary>
+   <form id="cpf" novalidate style="margin-top:12px">
+    <label for="c0">รหัสผ่านปัจจุบัน · Current password</label><div class="pwrow"><input id="c0" type="password" required autocomplete="current-password"><button type="button" data-show="c0">แสดง</button></div>
+    <div class="row"><div><label for="c1">รหัสผ่านใหม่ · New password</label><div class="pwrow"><input id="c1" type="password" minlength="8" required autocomplete="new-password"><button type="button" data-show="c1">แสดง</button></div></div>
+    <div><label for="c2">ยืนยันรหัสผ่านใหม่</label><div class="pwrow"><input id="c2" type="password" minlength="8" required autocomplete="new-password"><button type="button" data-show="c2">แสดง</button></div></div></div>
+    <button class="btn go" style="margin-top:10px">เปลี่ยนรหัสผ่าน · Change password</button><div class="msg" id="cpm" hidden role="status"></div>
    </form>
-   <div class="card">
-    <h3>นักเรียนใหม่ · New student</h3>
-    <p>ลงทะเบียนครั้งเดียว 1 นาที ใช้ได้ทั้งอังกฤษและคณิต แล้วเริ่มวัดระดับฟรีได้ทันที</p>
-    <ol class="steps"><li>ลงทะเบียน รับรหัสนักเรียน</li><li>ทำแบบวัดระดับอังกฤษหรือคณิต สลับได้ตลอด</li><li>รู้ผลทันที ครูได้รับผลอัตโนมัติ</li><li>จองทดลองเรียนฟรี 30 นาที</li></ol>
-    <a class="btn go" href="test.html" style="width:100%">ลงทะเบียนฟรี →</a>
-   </div>
+   <p style="margin-top:16px"><button class="btn ghost tint" type="button" id="bye">ออกจากระบบ · Sign out</button></p>
+   <p class="fine">ออกจากระบบจะลบข้อมูลและคำตอบที่ยังทำไม่จบบนเครื่องนี้ ผลที่ส่งแล้วยังอยู่กับครู</p>
+  </details>
+ </div>
+
+ <div id="in" hidden>
+  <div class="auth">
+   <h2 style="text-align:center">เข้าสู่ระบบ · Sign in</h2>
+   <nav class="authtabs" aria-label="บัญชี"><a aria-current="page" href="my.html">เข้าสู่ระบบ</a><a href="test.html">สมัครสมาชิก</a></nav>
+   <form class="card" id="lf" novalidate>
+    <label for="lg">อีเมล หรือ เบอร์โทร · Email or phone</label><input id="lg" name="login" required autocomplete="username" inputmode="email" placeholder="name@example.com หรือ 08x xxx xxxx">
+    <label for="lp">รหัสผ่าน · Password</label><div class="pwrow"><input id="lp" type="password" required autocomplete="current-password"><button type="button" data-show="lp">แสดง</button></div>
+    <button class="btn go" type="submit" style="width:100%;margin-top:16px">เข้าสู่ระบบ · Sign in</button>
+    <div id="lm" class="msg" hidden role="status"></div>
+    <details class="more" id="forgot"><summary>ลืมรหัสผ่าน? · Forgot password</summary>
+     <p class="fine">ทัก LINE <a href="https://line.me/ti/p/0PMoLnliS-">boombalmkub</a> หรือโทร ครูบูม <a href="tel:0653299193">065 329 9193</a> / ครูบิ๊ก <a href="tel:0619462541">061 946 2541</a> แจ้งชื่อและเบอร์ที่สมัคร ครูจะยืนยันตัวตนแล้วส่งรหัสผ่านชั่วคราวให้ เข้าสู่ระบบแล้วเปลี่ยนรหัสใหม่ได้ทันที</p>
+    </details>
+    <details class="more" id="first"><summary>สมัครไว้ก่อนมีรหัสผ่าน? ตั้งรหัสผ่านที่นี่</summary>
+     <p class="fine">ใช้เบอร์โทรที่สมัคร และรหัสนักเรียน 12 ตัว (อยู่แถบด้านบนของหน้าแบบทดสอบ)</p>
+     <div class="row"><div><label for="fp">เบอร์โทร</label><input id="fp" type="tel" inputmode="tel" autocomplete="tel"></div><div><label for="fc">รหัสนักเรียน</label><input id="fc" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase"></div></div>
+     <div class="row"><div><label for="f1">รหัสผ่านใหม่</label><div class="pwrow"><input id="f1" type="password" minlength="8" autocomplete="new-password"><button type="button" data-show="f1">แสดง</button></div></div><div><label for="f2">ยืนยันรหัสผ่าน</label><div class="pwrow"><input id="f2" type="password" minlength="8" autocomplete="new-password"><button type="button" data-show="f2">แสดง</button></div></div></div>
+     <button class="btn ghost tint" type="button" id="fbtn" style="margin-top:10px">ตั้งรหัสผ่านและเข้าสู่ระบบ</button><div id="fm" class="msg" hidden role="status"></div>
+    </details>
+   </form>
+   <p style="text-align:center;margin-top:18px">ยังไม่มีบัญชี? <a href="test.html"><b>สมัครสมาชิกฟรี</b></a> · สมัครครั้งเดียวใช้ได้ทั้งอังกฤษและคณิต</p>
   </div>
  </div>
 </div></section>
 <script>
 {const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('th-TH',{dateStyle:'medium'})};
+ const say=(el,ok,t)=>{el.className='msg '+(ok?'ok':'err');el.textContent=t;el.hidden=false};
+ const ERR={wrong:'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง · Wrong email/phone or password.',locked:'ลองผิดหลายครั้ง กรุณารอ 15 นาที · Too many tries, wait 15 minutes.','no-password':'บัญชีนี้ยังไม่ได้ตั้งรหัสผ่าน ใช้ "ตั้งรหัสผ่านที่นี่" ด้านล่าง',missing:'กรอกให้ครบ · Please fill in both boxes.',weak:'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร','wrong-current':'รหัสผ่านปัจจุบันไม่ถูกต้อง','not-found':'ไม่พบข้อมูล ตรวจเบอร์โทรและรหัสนักเรียน','has-password':'บัญชีนี้มีรหัสผ่านแล้ว เข้าสู่ระบบด้านบน หรือกด "ลืมรหัสผ่าน?"',net:'เชื่อมต่อไม่ได้ ลองอีกครั้ง · Could not connect.'};
+ KATZ.pwToggles(document);
  function show(server){
   const r=KATZ.me(); if(!r){$('#in').hidden=false;$('#me').hidden=true;return;}
   $('#in').hidden=true;$('#me').hidden=false;
   $('#hi').textContent=r.nick||r.name||''; $('#mygrade').textContent=[r.name!==r.nick?r.name:'',r.grade].filter(Boolean).join(' · '); $('#code').textContent=r.id;
+  $('#setpw').hidden=!(server&&server.hasPassword===false); $('#cpf').hidden=!KATZ.token();
   const word={done:'ทำเสร็จแล้ว ✓',saved:'ทำค้างไว้ ทำต่อได้',new:'ยังไม่เริ่ม',soon:'เร็ว ๆ นี้'};
   $('#subs').innerHTML=['english','maths'].map(k=>{const t=KATZ.TESTS[k],st=KATZ.testState(k),res=server&&server[k]||[],last=res[res.length-1],pg=(server&&server.progress||[]).find(x=>x.subject===k&&!x.finished);
    const href=k==='english'?'test/index.html?rid='+encodeURIComponent(r.id)+'&name='+encodeURIComponent(r.name||'')+'&nick='+encodeURIComponent(r.nick||'')+'&grade='+encodeURIComponent(r.grade||'')+'&goal='+encodeURIComponent(r.goal||'')+'&email='+encodeURIComponent(r.email||''):t.path;
-   const btn=st==='soon'?'':`<a class="btn go" href="${href}" style="background:${t.color};color:#fff;box-shadow:none">${st==='done'?'ดูผล / ทำอีกครั้ง':st==='saved'?'ทำต่อจากข้อเดิม →':'เริ่มวัดระดับ →'}</a>`;
+   const btn=st==='soon'?'':`<a class="btn go" href="${href}" style="background:${t.color};color:#fff;box-shadow:none">${st==='done'||last?'ดูผล / ทำอีกครั้ง':st==='saved'?'ทำต่อจากข้อเดิม →':'เริ่มวัดระดับ →'}</a>`;
    return `<article class="card subj-card ${k==='english'?'en':'ma'}"><span class="subj ${k==='english'?'en':'ma'}">${t.label} · ${t.tutor}</span>
     <h3>${last?esc(last.level)+(last.name?' <small>'+esc(last.name)+'</small>':''):(st==='new'&&pg?'ทำค้างไว้':word[st])}</h3>
-    <p class="fine">${last?`คะแนน ${esc(last.score)} · ส่งเมื่อ ${when(last.at)}${last.reviewed?' · ครูตรวจแล้ว ✓':' · รอครูตรวจ'}${res.length>1?` · ทำมาแล้ว ${res.length} ครั้ง`:''}`:st==='saved'?'คำตอบบันทึกไว้บนเครื่องนี้':pg?`ทำค้างไว้ ${esc(pg.answered)} ข้อ บนอีกเครื่อง · กลับไปทำต่อที่เครื่องเดิม หรือเริ่มใหม่ที่นี่`:'ฟรี รู้ผลทันที'}</p>${btn}</article>`}).join('');
+    <p class="fine">${last?`คะแนน ${esc(last.score)} · ส่งเมื่อ ${when(last.at)}${last.reviewed?' · ครูตรวจแล้ว ✓':' · รอครูตรวจ'}${res.length>1?` · ทำมาแล้ว ${res.length} ครั้ง`:''}`:st==='saved'?'คำตอบบันทึกไว้บนเครื่องนี้':pg?`ทำค้างไว้ ${esc(pg.answered)} ข้อบนอีกเครื่อง · กลับไปทำต่อที่เครื่องเดิม หรือเริ่มใหม่ที่นี่`:'ฟรี รู้ผลทันที'}</p>${btn}</article>`}).join('');
  }
- async function sync(){const r=KATZ.me(); if(!r||!r.phone) return show(null); $('#sync').textContent='กำลังโหลดผลล่าสุด…';
-  try{const j=await KATZ.api({action:'student',phone:r.phone,code:r.id}); if(j.ok){show(j);$('#sync').textContent='';} else {show(null);$('#sync').textContent='';}}catch(e){show(null);$('#sync').textContent='';}}
+ async function sync(){
+  const r=KATZ.me(), tok=KATZ.token(); if(!r) return show(null);
+  $('#sync').textContent='กำลังโหลดผลล่าสุด…';
+  try{
+   let j=tok?await KATZ.api({action:'me',token:tok}):(r.phone?await KATZ.api({action:'student',phone:r.phone,code:r.id}):null);
+   if(j&&!j.ok&&(j.error==='auth'||j.error==='has-password')){ // session ended or password set elsewhere: ask to sign in
+     const login=r.email||r.phone||''; KATZ.signOut(); show(null); $('#lg').value=login; say($('#lm'),false,'กรุณาเข้าสู่ระบบอีกครั้ง · Please sign in again.'); $('#sync').textContent=''; return; }
+   if(j&&j.ok){ KATZ.saveSession(j); show(j); } else show(null);
+  }catch(e){ show(null); }
+  $('#sync').textContent='';
+ }
+ if(new URLSearchParams(location.search).get('welcome')) $('#welcome').hidden=false;
  show(null); sync();
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#code').textContent);$('#copy').textContent='คัดลอกแล้ว ✓'}catch(e){}};
  $('#bye').onclick=()=>{KATZ.signOut();show(null);scrollTo(0,0)};
- $('#sf').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#smsg'),b=f.querySelector('button');
-  if(!f.checkValidity()){m.className='msg err';m.textContent='กรอกเบอร์โทรและรหัสนักเรียน · Enter your phone and code.';m.hidden=false;return;}
+ $('#lf').onsubmit=async e=>{e.preventDefault();const m=$('#lm'),b=e.target.querySelector('button[type=submit]');
+  if(!$('#lg').value.trim()||!$('#lp').value) return say(m,false,ERR.missing);
   b.disabled=true;m.hidden=true;
-  try{const j=await KATZ.api({action:'student',phone:f.phone.value,code:f.code.value.replace(/\s/g,'').toUpperCase()});
-   if(j.ok){KATZ.signOut();localStorage.setItem('katz-reg',JSON.stringify(j.reg));show(j);scrollTo(0,0);}
-   else{m.className='msg err';m.textContent=j.error==='locked'?'ลองผิดหลายครั้ง กรุณารอ 15 นาที หรือทัก LINE boombalmkub':'ไม่พบข้อมูล ตรวจเบอร์โทรและรหัสอีกครั้ง · Not found, please check.';m.hidden=false;}}
-  catch(err){m.className='msg err';m.textContent='เชื่อมต่อไม่ได้ ลองอีกครั้ง · Could not connect.';m.hidden=false;}
+  try{const j=await KATZ.api({action:'login',login:$('#lg').value.trim(),password:$('#lp').value});
+   if(j.ok){KATZ.signOut();KATZ.saveSession(j);$('#lp').value='';show(j);scrollTo(0,0);}
+   else{say(m,false,ERR[j.error]||ERR.wrong); if(j.error==='no-password') $('#first').open=true;}}
+  catch(err){say(m,false,ERR.net)}
   b.disabled=false;};
+ $('#fbtn').onclick=async()=>{const m=$('#fm');
+  if($('#f1').value.length<8) return say(m,false,ERR.weak); if($('#f1').value!==$('#f2').value) return say(m,false,'รหัสผ่านสองช่องไม่ตรงกัน');
+  try{const j=await KATZ.api({action:'setPassword',phone:$('#fp').value,code:$('#fc').value.replace(/\s/g,'').toUpperCase(),newPassword:$('#f1').value});
+   if(j.ok){KATZ.signOut();KATZ.saveSession(j);show(j);scrollTo(0,0);} else say(m,false,ERR[j.error]||ERR['not-found']);}catch(e){say(m,false,ERR.net)}};
+ $('#spf').onsubmit=async e=>{e.preventDefault();const m=$('#spm'),r=KATZ.me();
+  if($('#n1').value.length<8) return say(m,false,ERR.weak); if($('#n1').value!==$('#n2').value) return say(m,false,'รหัสผ่านสองช่องไม่ตรงกัน');
+  try{const j=await KATZ.api({action:'setPassword',phone:r.phone,code:r.id,newPassword:$('#n1').value});
+   if(j.ok){KATZ.saveSession(j);show(j);say($('#sync'),true,'ตั้งรหัสผ่านแล้ว ✓ เข้าสู่ระบบด้วยอีเมลหรือเบอร์โทรได้จากทุกเครื่อง');} else say(m,false,ERR[j.error]||ERR.net);}catch(err){say(m,false,ERR.net)}};
+ $('#cpf').onsubmit=async e=>{e.preventDefault();const m=$('#cpm');
+  if($('#c1').value.length<8) return say(m,false,ERR.weak); if($('#c1').value!==$('#c2').value) return say(m,false,'รหัสผ่านใหม่สองช่องไม่ตรงกัน');
+  try{const j=await KATZ.api({action:'setPassword',token:KATZ.token(),current:$('#c0').value,newPassword:$('#c1').value});
+   if(j.ok){KATZ.saveSession(j);['c0','c1','c2'].forEach(i=>$('#'+i).value='');say(m,true,'เปลี่ยนรหัสผ่านแล้ว ✓ เครื่องอื่นที่เคยเข้าไว้จะต้องเข้าสู่ระบบใหม่');} else say(m,false,ERR[j.error]||ERR.net);}catch(err){say(m,false,ERR.net)}};
 }
-</script></main>
+</script>
+</main>
 <a class="fab" href="https://line.me/ti/p/0PMoLnliS-" aria-label="แชท LINE Katz × Korat">LINE</a>
 <div class="mbar"><a class="btn line" href="https://line.me/ti/p/0PMoLnliS-">ทัก LINE</a><a class="btn go" href="enrol.html">ทดลองเรียนฟรี</a></div>
 <footer><div class="wrap">
   <div><b>Katz × Korat</b><br>อังกฤษกับครูบูม · คณิตกับครูบิ๊ก<br>เรียนออนไลน์ทั่วประเทศ หรือที่ร้าน Katz × Korat ตลาดโคกสูง โคราช</div>
   <div>อังกฤษ · ครูบูม <a href="tel:0653299193">065 329 9193</a><br>คณิต · ครูบิ๊ก <a href="tel:0619462541">061 946 2541</a><br>LINE <a href="https://line.me/ti/p/0PMoLnliS-">boombalmkub</a></div>
-  <div><a href="english.html">อังกฤษ</a> · <a href="maths.html">คณิต</a> · <a href="index.html#price">ราคา</a> · <a href="enrol.html">สมัครเรียน</a><br><a href="my.html">หน้าของฉัน (นักเรียน)</a> · <a href="teacher.html" rel="nofollow">ห้องครู</a><br><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a><br><span style="opacity:.7">© 2026 Katz × Korat</span></div>
+  <div><a href="english.html">อังกฤษ</a> · <a href="maths.html">คณิต</a> · <a href="index.html#price">ราคา</a> · <a href="enrol.html">สมัครเรียน</a><br><a href="my.html">นักเรียน: เข้าสู่ระบบ</a> · <a href="teacher.html" rel="nofollow">ห้องครู</a><br><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a><br><span style="opacity:.7">© 2026 Katz × Korat</span></div>
 </div></footer>
+<script>{const a=document.querySelector('#nav a[href="my.html"]');if(a&&window.KATZ&&KATZ.me&&KATZ.me())a.textContent='หน้าของฉัน';}</script>
 <script>{const b=document.querySelector('.menu'),n=document.getElementById('nav');b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};n.onclick=e=>{if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded',false)}}}</script>
 </body>
 </html>

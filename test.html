@@ -27,13 +27,14 @@
   <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat<small>อังกฤษ · ครูบูม &nbsp;|&nbsp; คณิต · ครูบิ๊ก</small></span></a>
   <a class="hcta" href="enrol.html">ทดลองเรียนฟรี</a>
   <button class="menu" aria-expanded="false" aria-controls="nav">เมนู ☰</button>
-  <nav id="nav"><a href="english.html">อังกฤษ · ครูบูม</a><a href="maths.html">คณิต · ครูบิ๊ก</a><a href="index.html#price">ราคา</a><a href="enrol.html">สมัครเรียน</a><a href="my.html">หน้าของฉัน</a><a class="cta" href="enrol.html">ทดลองเรียนฟรี</a></nav>
+  <nav id="nav"><a href="english.html">อังกฤษ · ครูบูม</a><a href="maths.html">คณิต · ครูบิ๊ก</a><a href="index.html#price">ราคา</a><a href="enrol.html">สมัครเรียน</a><a href="my.html">เข้าสู่ระบบ</a><a class="cta" href="enrol.html">ทดลองเรียนฟรี</a></nav>
 </div></header>
 <main id="main">
 
 <section><div class="wrap narrow">
- <h2>วัดระดับฟรี · รู้ผลทันที</h2>
- <p class="lead">ลงทะเบียนครั้งเดียว ใช้ได้ทั้งอังกฤษและคณิต แต่ละวิชาบันทึกคำตอบแยกกันอัตโนมัติ สลับวิชาได้ตลอด ไม่หาย และครูของวิชานั้นจะได้รับผลของคุณทันที</p>
+ <h2>สมัครสมาชิก · วัดระดับฟรี</h2>
+ <p style="margin:-6px 0 10px">มีบัญชีแล้ว? <a href="my.html"><b>เข้าสู่ระบบ</b></a></p>
+ <p class="lead">สมัครครั้งเดียว ใช้ได้ทั้งอังกฤษและคณิต แต่ละวิชาบันทึกคำตอบแยกกันอัตโนมัติ สลับวิชาได้ตลอด ไม่หาย และครูของวิชานั้นจะได้รับผลของคุณทันที</p>
  <ol class="flow" aria-label="ขั้นตอน"><li class="on"><b>1</b> ลงทะเบียน 1 นาที</li><li><b>2</b> ทำแบบทดสอบ</li><li><b>3</b> รู้ผลทันที</li></ol>
  <div class="card" id="resume" hidden style="border-color:var(--g);background:#FFFBEA"><h3>ยินดีต้อนรับกลับ <span id="rn"></span>!</h3><p style="margin:0 0 12px">คุณลงทะเบียนไว้แล้วบนเครื่องนี้ เลือกวิชาที่จะทำต่อได้เลย</p><div style="display:flex;flex-wrap:wrap;gap:10px" id="racts"></div><p style="margin:12px 0 0"><button class="btn ghost tint" style="min-height:40px" id="rnew" type="button">ฉันไม่ใช่คนนี้ ลงทะเบียนใหม่</button></p></div>
  <div class="grid" style="margin-bottom:20px">
@@ -43,11 +44,12 @@
  </div>
  <form class="card" id="f" novalidate>
  <h3>เริ่มจากวิชาไหน? · Which test first?</h3>
- <fieldset class="pick" aria-label="เลือกวิชาที่จะทำก่อน">
+ <fieldset class="pick three" aria-label="เลือกวิชาที่จะทำก่อน">
   <label class="en"><input type="radio" name="subject" value="english" checked>อังกฤษ · ครูบูม<small>4 ด่าน: ไวยากรณ์ อ่าน ฟัง เขียน · 30–40 นาที</small></label>
   <label class="ma"><input type="radio" name="subject" value="maths">คณิต · ครูบิ๊ก<small>ตามระดับชั้น · รู้ผลทันที</small></label>
+ <label class="none"><input type="radio" name="subject" value="none">ยังไม่ทำตอนนี้<small>สมัครสมาชิกแล้วไปหน้าของฉัน</small></label>
  </fieldset>
- <h3>ลงทะเบียนก่อนเริ่ม · Register to start</h3>
+ <h3>ข้อมูลผู้เรียน · Your details</h3>
  <p class="reqnote"><span class="req">*</span> = ต้องกรอก · required</p>
  <fieldset><legend>ข้อมูลติดต่อ · Contact</legend>
  <div class="row">
@@ -78,6 +80,13 @@
  </div>
  </fieldset>
  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <fieldset><legend>ตั้งรหัสผ่าน · Create a password</legend>
+ <p class="fine" style="margin-top:0">ใช้เข้าสู่ระบบด้วยอีเมลหรือเบอร์โทร ดูผลและทำแบบทดสอบต่อได้จากทุกเครื่อง</p>
+ <div class="row">
+  <div><label for="pw1">รหัสผ่าน · Password<span class="req" aria-hidden="true">*</span></label><div class="pwrow"><input id="pw1" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="pwh"><button type="button" data-show="pw1">แสดง</button></div><p class="pwhint" id="pwh">อย่างน้อย 8 ตัวอักษร</p></div>
+  <div><label for="pw2">ยืนยันรหัสผ่าน · Confirm<span class="req" aria-hidden="true">*</span></label><div class="pwrow"><input id="pw2" name="password2" type="password" required minlength="8" autocomplete="new-password"><button type="button" data-show="pw2">แสดง</button></div></div>
+ </div>
+ </fieldset>
  <div class="consent">
   <label class="check"><input type="checkbox" name="consentData" required><span>ฉันยินยอมให้ Katz × Korat (ครูบูมและครูบิ๊ก) เก็บและใช้ข้อมูลข้างต้น และผลแบบทดสอบ (รวมถึงงานเขียน) เพื่อติดต่อ ส่งผล และวางแผนการเรียน ตาม<a href="privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> และถอนความยินยอมได้ทุกเมื่อทาง LINE หรือโทรศัพท์<br><span class="th">I agree that Katz × Korat (P'Boom and P'Big) may keep and use this information and my test results, including my writing, to contact me, send my results and plan my lessons, as set out in the privacy notice. I can withdraw at any time.</span></span></label>
   <label class="check"><input type="checkbox" name="consentMarketing"><span>รับข่าวคอร์สใหม่และโปรโมชันทาง LINE / อีเมล <span class="opt">(ไม่บังคับ)</span></span></label>
@@ -90,7 +99,7 @@
    <label class="check"><input type="checkbox" name="consentParent" data-req><span>ฉันเป็นผู้ปกครองของผู้เรียน และยินยอมตามข้อความข้างต้นแทนผู้เรียน <span class="th">I am the student's parent or guardian and I give this consent for them.</span></span></label>
   </div>
  </div>
- <button class="btn go" type="submit" style="margin-top:18px;width:100%">เริ่มทำแบบทดสอบ · Start the test →</button>
+ <button class="btn go" type="submit" style="margin-top:18px;width:100%">สมัครสมาชิกและเริ่ม · Create account →</button>
  <div id="msg" class="msg" hidden role="status"></div>
  </form>
 </div></section>
@@ -104,16 +113,23 @@
   const d=KATZ.collect(f);
   if(d.website) return;
   if(!f.checkValidity()){ const bad=f.querySelector(':invalid'); m.className='msg err'; m.textContent='กรอกช่องที่มี * ให้ครบและถูกต้อง · Please complete the fields marked *.'; m.hidden=false; f.classList.add('tried'); bad.focus(); f.reportValidity(); return; }
+  if(f.password && f.password.value!==f.password2.value){ m.className='msg err'; m.textContent='รหัสผ่านสองช่องไม่ตรงกัน · Passwords do not match.'; m.hidden=false; f.password2.focus(); return; }
   const ag=KATZ.age(d.dob); if(ag===null || ag<4 || ag>90){ m.className='msg err'; m.textContent='กรุณาตรวจวันเกิดอีกครั้ง · Please check the date of birth.'; m.hidden=false; f.dob.focus(); return; }
   delete d.website; d.id=KATZ.id();
   b.disabled=true; m.hidden=true;
-  localStorage.setItem('katz-reg', JSON.stringify(d));
-  try{ await KATZ.send('registration', d); }catch(err){ /* kept in the outbox; the result carries the registration too */ }
+  const pw=d.password; delete d.password; delete d.password2;
+  try{ const j=await KATZ.api(Object.assign({action:'register',password:pw},d));
+   if(!j.ok && j.error==='email-taken'){ m.className='msg err'; m.innerHTML='อีเมลนี้มีบัญชีแล้ว <a href="my.html">เข้าสู่ระบบที่นี่</a> · This email already has an account.'; m.hidden=false; b.disabled=false; f.email.focus(); return; }
+   if(!j.ok) throw new Error(j.error||'server');
+   localStorage.setItem('katz-reg', JSON.stringify(Object.assign({}, d, j.reg))); KATZ.saveSession(j);
+  }catch(err){ localStorage.setItem('katz-reg', JSON.stringify(d)); try{ await KATZ.send('registration', d); }catch(e){} }
+  if(d.subject==='none'){ location.href='my.html?welcome=1'; return; }
   location.href = d.subject==='maths' ? 'maths-test/index.html' : 'test/index.html?rid='+encodeURIComponent(d.id)+'&name='+encodeURIComponent(d.name)+'&nick='+encodeURIComponent(d.nick||'')+'&grade='+encodeURIComponent(d.grade)+'&goal='+encodeURIComponent(d.goal)+'&email='+encodeURIComponent(d.email||'');
  });
 })();
 </script><script>
 {const f=document.getElementById('f'),q=new URLSearchParams(location.search),s=q.get('s');
+ KATZ.pwToggles(f); const ph=document.getElementById('pwh'); f.password.addEventListener('input',()=>{const n=f.password.value.length;ph.textContent=n>=8?'ใช้ได้ ✓':'อย่างน้อย 8 ตัวอักษร (อีก '+(8-n)+')';ph.classList.toggle('ok',n>=8)});
  if(q.get('new')){try{localStorage.removeItem('katz-reg')}catch(e){}}
  if(s&&f.subject){const x=[...f.subject].find(i=>i.value===s&&!i.disabled);if(x)x.checked=true}
  const r=(()=>{try{return JSON.parse(localStorage.getItem('katz-reg')||'null')}catch(e){return null}})();
@@ -130,8 +146,9 @@
 <footer><div class="wrap">
   <div><b>Katz × Korat</b><br>อังกฤษกับครูบูม · คณิตกับครูบิ๊ก<br>เรียนออนไลน์ทั่วประเทศ หรือที่ร้าน Katz × Korat ตลาดโคกสูง โคราช</div>
   <div>อังกฤษ · ครูบูม <a href="tel:0653299193">065 329 9193</a><br>คณิต · ครูบิ๊ก <a href="tel:0619462541">061 946 2541</a><br>LINE <a href="https://line.me/ti/p/0PMoLnliS-">boombalmkub</a></div>
-  <div><a href="english.html">อังกฤษ</a> · <a href="maths.html">คณิต</a> · <a href="index.html#price">ราคา</a> · <a href="enrol.html">สมัครเรียน</a><br><a href="my.html">หน้าของฉัน (นักเรียน)</a> · <a href="teacher.html" rel="nofollow">ห้องครู</a><br><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a><br><span style="opacity:.7">© 2026 Katz × Korat</span></div>
+  <div><a href="english.html">อังกฤษ</a> · <a href="maths.html">คณิต</a> · <a href="index.html#price">ราคา</a> · <a href="enrol.html">สมัครเรียน</a><br><a href="my.html">นักเรียน: เข้าสู่ระบบ</a> · <a href="teacher.html" rel="nofollow">ห้องครู</a><br><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a><br><span style="opacity:.7">© 2026 Katz × Korat</span></div>
 </div></footer>
+<script>{const a=document.querySelector('#nav a[href="my.html"]');if(a&&window.KATZ&&KATZ.me&&KATZ.me())a.textContent='หน้าของฉัน';}</script>
 <script>{const b=document.querySelector('.menu'),n=document.getElementById('nav');b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};n.onclick=e=>{if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded',false)}}}</script>
 </body>
 </html>
