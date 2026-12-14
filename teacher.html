@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher review · Katz × Korat English</title>
+<title>ห้องครู · Teacher portal · Katz × Korat</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="assets/logo.png">
@@ -39,14 +39,17 @@ tr.r{cursor:pointer}tr.r:hover td{background:#F6F0FC}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat English<small>Teacher review · สำหรับครู</small></span></a>
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat<small id="whoami">ห้องครู · Teacher portal</small></span></a>
   <button class="btn ghost noprint" id="out" hidden style="min-height:44px;padding:4px 14px;font-size:15px">ออกจากระบบ · Log out</button>
 </div></header>
 <main class="wrap" id="main">
   <section id="login" style="padding:40px 0"><div class="card narrow" style="margin:auto;max-width:440px">
-    <h2 style="font-size:28px">ห้องครู · Teacher room</h2>
-    <p class="th">ดูผลแบบทดสอบของนักเรียน ใช้รหัสผ่านครูเท่านั้น</p>
-    <form id="lf"><label for="pw">รหัสผ่าน · Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <h2 style="font-size:28px">ห้องครู · Teacher portal</h2>
+    <p class="th">ดูนักเรียน คำตอบทุกข้อ และให้คะแนน สำหรับครูเท่านั้น</p>
+    <form id="lf"><fieldset class="pick" style="margin-bottom:6px"><legend class="fine" style="margin-bottom:6px">ครู · Teacher</legend>
+     <label class="en"><input type="radio" name="tu" value="boom" checked>ครูบูม<small>อังกฤษ · English</small></label>
+     <label class="ma"><input type="radio" name="tu" value="big">ครูบิ๊ก<small>คณิต · Maths</small></label></fieldset>
+    <label for="pw">รหัสผ่าน · Password</label><input id="pw" type="password" autocomplete="current-password" required>
     <button class="btn go" style="width:100%;margin-top:14px">เข้าสู่ระบบ · Log in</button><div id="lm" class="msg err" hidden role="alert"></div></form>
     <p class="fine">ข้อมูลนักเรียนโหลดจาก Google Sheet ของครูหลังตรวจรหัสผ่านที่เซิร์ฟเวอร์เท่านั้น และไม่ถูกเก็บไว้ในเครื่องนี้ ออกจากระบบอัตโนมัติเมื่อไม่ใช้งาน 30 นาที</p>
   </div></section>
@@ -60,16 +63,16 @@ const esc = v => String(v ?? '').replace(/^'/, '').replace(/[&<>"']/g, c => ({'&
 const LV = ['Pre-A1','A1','A2','B1','B2','C1'];
 const SKILL = {grammar:'Grammar · ไวยากรณ์', reading:'Reading · การอ่าน', listening:'Listening · การฟัง', sentence:'Sentence skills · ทักษะประโยค'};
 const STAGE_SKILL = ['grammar','reading','listening','sentence'];
-let pw = sessionStorage.getItem('katz-t') || '', data = null, DATA = null, idle;
+let pw = sessionStorage.getItem('katz-t') || '', tu = sessionStorage.getItem('katz-tu') || 'boom', data = null, DATA = null, PEOPLE = null, idle;
 
 async function api(body) {
-  const r = await fetch(KATZ.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({password: pw}, body))});
+  const r = await fetch(KATZ.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({password: pw, user: tu}, body))});
   const j = await r.json();
   if (!j.ok && (j.error === 'auth' || j.error === 'locked')) { logout(j.error === 'locked' ? j.message : 'รหัสผ่านไม่ถูกต้อง · Wrong password'); throw new Error('auth'); }
   return j;
 }
 function logout(msg) {
-  pw = ''; data = null; sessionStorage.removeItem('katz-t');
+  pw = ''; data = null; PEOPLE = null; sessionStorage.removeItem('katz-t'); $('#whoami').textContent = 'ห้องครู · Teacher portal';
   $('#list').hidden = $('#detail').hidden = true; $('#list').innerHTML = $('#detail').innerHTML = '';
   $('#login').hidden = false; $('#out').hidden = true;
   if (msg) { $('#lm').textContent = msg; $('#lm').hidden = false; }
@@ -79,16 +82,18 @@ function touch() { clearTimeout(idle); idle = setTimeout(() => logout('ออก
 $('#out').onclick = () => logout();
 
 $('#lf').onsubmit = async e => {
-  e.preventDefault(); pw = $('#pw').value.trim(); $('#lm').hidden = true;
+  e.preventDefault(); pw = $('#pw').value.trim(); tu = (document.querySelector('[name=tu]:checked') || {}).value || 'boom'; $('#lm').hidden = true;
   const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'กำลังตรวจ… · Checking…';
-  try { await load(); sessionStorage.setItem('katz-t', pw); $('#pw').value = ''; }
+  try { await load(true); sessionStorage.setItem('katz-t', pw); sessionStorage.setItem('katz-tu', tu); $('#pw').value = ''; }
   catch (err) { if (err.message !== 'auth') { $('#lm').textContent = 'เชื่อมต่อไม่ได้ ลองอีกครั้ง · Could not connect. Try again.'; $('#lm').hidden = false; } }
   b.disabled = false; b.textContent = 'เข้าสู่ระบบ · Log in';
 };
 
-async function load() {
+async function load(first) {
   data = await api({action: 'list'});
   $('#login').hidden = true; $('#out').hidden = false; touch();
+  if (data.me) $('#whoami').textContent = 'เข้าสู่ระบบ: ' + data.me.name + ' · ' + (data.me.subject === 'maths' ? 'คณิต' : 'อังกฤษ');
+  if (first && !location.hash && data.me && data.me.subject === 'maths') { location.hash = '#maths'; return; }
   route();
 }
 
@@ -98,13 +103,13 @@ function when(t) { const d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleS
 function renderList(kind) {
   const ma = kind === 'maths', res = ((ma ? data.maths : data.results) || []).slice().reverse();
   $('#detail').hidden = true; const L = $('#list'); L.hidden = false;
-  L.innerHTML = `<div class="tabs noprint" style="margin-bottom:12px"><button aria-pressed="${!ma}" onclick="location.hash='#'">อังกฤษ · English (${(data.results || []).length})</button><button aria-pressed="${ma}" onclick="location.hash='#maths'">คณิต · Maths (${(data.maths || []).length})</button></div>
+  L.innerHTML = `${TABS(ma ? 'ma' : 'en')}
    <h2>ผลแบบทดสอบ${ma ? 'คณิต · Maths' : 'อังกฤษ · English'} results</h2>
    <p class="lead" style="margin-bottom:0">${res.length} attempts · ${data.registrations} sign-ups · ยังไม่ตรวจ ${res.filter(r => !r.Reviewed).length}</p>
    <div class="bar2 noprint"><input id="q" type="search" placeholder="ค้นหาชื่อ · Search name" aria-label="Search"><select id="fl" aria-label="Filter"><option value="">ทั้งหมด · All</option><option value="new">ยังไม่ตรวจ · Not reviewed</option><option value="done">ตรวจแล้ว · Reviewed</option></select><button class="btn ghost" id="rf" style="color:var(--p)">รีเฟรช · Refresh</button></div>
    <div class="scroll"><table class="list"><thead><tr><th>นักเรียน · Student</th><th>ระดับ · Level</th><th>คะแนน</th><th class="hide-s">ชั้น · Grade</th><th class="hide-s">ส่งเมื่อ · Sent</th><th>สถานะ</th></tr></thead><tbody id="tb"></tbody></table></div>
    ${res.length ? '' : '<p class="card">ยังไม่มีผลที่ทำเสร็จ · No finished results yet.</p>'}
-   ${(() => { const pr = (data.progress || []).filter(x => (x.Subject || 'english') === (ma ? 'maths' : 'english')).reverse(); return `<h3 style="margin-top:26px">กำลังทำ / ทำไม่จบ · In progress (${pr.length})</h3><p class="fine">อัปเดตอัตโนมัติขณะนักเรียนทำ · Updated while the student works. คำตอบที่บันทึกอยู่ในแท็บ "In progress" ของชีต</p>` + (pr.length ? `<div class="scroll"><table class="list"><thead><tr><th>นักเรียน</th><th>ตอบแล้ว</th><th class="hide-s">อยู่ตรงไหน</th><th>อัปเดตล่าสุด</th><th class="hide-s">โทร</th></tr></thead><tbody>${pr.map(x => `<tr><td><b>${esc(x.Name)}</b>${x.Nickname ? ' · ' + esc(x.Nickname) : ''}<br><span class="fine">${esc(x.Grade || '')}</span></td><td>${esc(x.Answered)} ข้อ</td><td class="hide-s">${esc(x.Where || '')}</td><td>${when(x.Updated)}</td><td class="hide-s">${x.Phone ? `<a href="tel:${esc(String(x.Phone).replace(/[^0-9+]/g, ''))}">${esc(x.Phone)}</a>` : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="th">ไม่มี · None</p>'); })()}`;
+   ${(() => { const pr = (data.progress || []).filter(x => (x.Subject || 'english') === (ma ? 'maths' : 'english')).reverse(); return `<h3 style="margin-top:26px">กำลังทำ / ทำไม่จบ · In progress (${pr.length})</h3><p class="fine">อัปเดตอัตโนมัติขณะนักเรียนทำ · Updated while the student works. คำตอบที่บันทึกอยู่ในแท็บ "In progress" ของชีต</p>` + (pr.length ? `<div class="scroll"><table class="list"><thead><tr><th>นักเรียน</th><th>ตอบแล้ว</th><th class="hide-s">อยู่ตรงไหน</th><th>อัปเดตล่าสุด</th><th class="hide-s">โทร</th></tr></thead><tbody>${pr.map(x => `<tr class="r" tabindex="0" onclick="location.hash='#p${+x.row}'"><td><b>${esc(x.Name)}</b>${x.Nickname ? ' · ' + esc(x.Nickname) : ''}<br><span class="fine">${esc(x.Grade || '')}</span></td><td>${esc(x.Answered)} ข้อ</td><td class="hide-s">${esc(x.Where || '')}</td><td>${when(x.Updated)}</td><td class="hide-s">${x.Phone ? `<a href="tel:${esc(String(x.Phone).replace(/[^0-9+]/g, ''))}">${esc(x.Phone)}</a>` : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="th">ไม่มี · None</p>'); })()}`;
   const draw = () => {
     const q = $('#q').value.toLowerCase(), f = $('#fl').value;
     $('#tb').innerHTML = res.filter(r => (!q || (r.Name + ' ' + r.Nickname).toLowerCase().includes(q)) && (!f || (f === 'new' ? !r.Reviewed : !!r.Reviewed)))
@@ -243,10 +248,72 @@ async function renderMaths(row) {
   scrollTo(0, 0);
 }
 
+const TABS = active => `<div class="tabs noprint" style="margin-bottom:12px"><button aria-pressed="${active === 'en'}" onclick="location.hash='#'">อังกฤษ · English (${(data.results || []).length})</button><button aria-pressed="${active === 'ma'}" onclick="location.hash='#maths'">คณิต · Maths (${(data.maths || []).length})</button><button aria-pressed="${active === 'people'}" onclick="location.hash='#people'">นักเรียนทั้งหมด · All students (${data.registrations})</button></div>`;
+async function renderPeople() {
+  $('#detail').hidden = true; const L = $('#list'); L.hidden = false;
+  L.innerHTML = TABS('people') + '<p>กำลังโหลด… · Loading…</p>';
+  if (!PEOPLE) PEOPLE = await api({action: 'people'});
+  const regs = (PEOPLE.registrations || []).slice().reverse(), ens = (PEOPLE.enrolments || []).slice().reverse();
+  const byId = {}; (data.results || []).forEach(r => { byId['e' + String(r['Registration ID']).replace(/^'/, '')] = r; }); (data.maths || []).forEach(r => { byId['m' + String(r['Registration ID']).replace(/^'/, '')] = r; });
+  const prog = {}; (data.progress || []).forEach(x => { prog[(x.Subject === 'maths' ? 'm' : 'e') + String(x.rid).replace(/^'/, '')] = x; });
+  const st = (k, id) => { const r = byId[k + id], p = prog[k + id]; return r ? `<a href="#${k === 'e' ? 'r' : 'm'}${+r.row}"><span class="pill ok">${esc(r['Final level'] || r.Level)}</span></a>` : p ? `<a href="#p${+p.row}"><span class="pill w">ทำอยู่ ${esc(p.Answered)} ข้อ</span></a>` : '<span class="pill">–</span>'; };
+  L.innerHTML = TABS('people') + `<h2>นักเรียนทั้งหมด · All students</h2>
+   <div class="bar2 noprint"><input id="q2" type="search" placeholder="ค้นหาชื่อ เบอร์ โรงเรียน · Search" aria-label="Search"><button class="btn ghost" id="rf2" style="color:var(--p)">รีเฟรช · Refresh</button></div>
+   <h3>ลงทะเบียนวัดระดับ · Test sign-ups (${regs.length})</h3>
+   <div class="scroll"><table class="list"><thead><tr><th>นักเรียน</th><th>ติดต่อ</th><th>อังกฤษ</th><th>คณิต</th><th class="hide-s">ชั้น · โรงเรียน</th><th class="hide-s">ลงทะเบียน</th></tr></thead><tbody id="pb"></tbody></table></div>
+   <h3 style="margin-top:26px">ใบสมัครเรียน · Enrolments (${ens.length})</h3>
+   <div class="scroll"><table class="list"><thead><tr><th>นักเรียน</th><th>ติดต่อ</th><th>คอร์ส</th><th class="hide-s">เรียนแบบ · เวลา</th><th class="hide-s">ส่งเมื่อ</th></tr></thead><tbody id="eb"></tbody></table></div>`;
+  const tel = v => v ? `<a href="tel:${esc(String(v).replace(/[^0-9+]/g, ''))}">${esc(v)}</a>` : '-';
+  const who = x => `<b>${esc(x.Name)}</b>${x.Nickname ? ' · ' + esc(x.Nickname) : ''}${x['Under 20'] === 'yes' ? `<br><span class="fine">ผู้ปกครอง: ${esc(x['Parent name'])} ${esc(x['Parent contact'])}</span>` : ''}`;
+  const contact = x => `${tel(x.Phone)}<br><span class="fine">${esc(x.Email || '')}${[x.LINE, x.Instagram, x.TikTok].filter(Boolean).length ? '<br>' + esc([x.LINE && 'LINE ' + x.LINE, x.Instagram && 'IG ' + x.Instagram, x.TikTok && 'TT ' + x.TikTok].filter(Boolean).join(' · ')) : ''}</span>`;
+  const draw = () => {
+    const q = ($('#q2').value || '').toLowerCase(), hit = x => !q || JSON.stringify(x).toLowerCase().includes(q);
+    $('#pb').innerHTML = regs.filter(hit).map(x => { const id = String(x.ID); return `<tr><td>${who(x)}<br><span class="fine">รหัส ${esc(id)}</span></td><td>${contact(x)}</td><td>${st('e', id)}</td><td>${st('m', id)}</td><td class="hide-s">${esc(x.Grade || '')}<br><span class="fine">${esc(x.School || '')} · อายุ ${esc(x.Age || '-')}</span></td><td class="hide-s">${when(x.Received)}</td></tr>`; }).join('') || '<tr><td colspan="6">ไม่มี · None</td></tr>';
+    $('#eb').innerHTML = ens.filter(hit).map(x => `<tr><td>${who(x)}</td><td>${contact(x)}</td><td><b>${esc(x.Course || '')}</b>${x.Note ? `<br><span class="fine">${esc(x.Note)}</span>` : ''}</td><td class="hide-s">${esc(x.Mode || '')}<br><span class="fine">${esc(x.Times || '')}</span></td><td class="hide-s">${when(x.Received)}</td></tr>`).join('') || '<tr><td colspan="5">ไม่มี · None</td></tr>';
+  };
+  $('#q2').oninput = draw; draw();
+  $('#rf2').onclick = async () => { PEOPLE = null; data = await api({action: 'list'}); renderPeople(); };
+}
+
+async function renderProgress(row) {
+  const L = $('#detail'); $('#list').hidden = true; L.hidden = false;
+  L.innerHTML = '<p>กำลังโหลด… · Loading…</p>';
+  const j = await api({action: 'getProgress', row});
+  if (!j.ok) { L.innerHTML = '<p class="card">ไม่พบข้อมูล · Not found. <a href="#">กลับ · Back</a></p>'; return; }
+  const p = j.progress, g = j.registration || {}, ma = p.Subject === 'maths', st = J(p['Saved answers']) || {}, ans = st.ans || {};
+  let rows = '';
+  if (!ma) {
+    const D = await testData(), its = (D.items || {})[st.form || 'A'] || [];
+    rows = its.map(it => {
+      const v = ans[it.n], stage = 'ABCD'.indexOf(it.p) + 1, isOrder = it.t === 'order';
+      const opts = it.o || (it.s && it.t === 'error' ? (it.s.match(/\[([A-D]):([^\]]+)\]/g) || []).map(x => x.slice(3, -1)) : null);
+      const q = isOrder ? it.words.join(' / ') : (it.label ? it.label + ': ' : '') + (it.q || (it.s || '').replace(/\[[A-D]:([^\]]+)\]/g, '[$1]'));
+      let chosen = '—', key = '', ok = null;
+      if (isOrder) { key = answersOf(it)[0]; if (Array.isArray(v) && v.length) { chosen = v.join(' '); ok = answersOf(it).some(a => a.replace(/\s+/g, ' ').trim().toLowerCase() === chosen.replace(/\s+/g, ' ').trim().toLowerCase()); } }
+      else { const k = keyOf(it); key = `${'ABCD'[k]}. ${(opts || [])[k] ?? ''}`; if (typeof v === 'number') { chosen = `${'ABCD'[v]}. ${(opts || [])[v] ?? ''}`; ok = v === k; } }
+      return {n: it.n, stage, lv: it.lv, q, chosen, key, ok, fifty: !!(st.fifty || {})[it.n]};
+    });
+    const done = rows.filter(x => x.ok !== null);
+    rows = `<p class="fine">ตอบแล้ว ${done.length} ข้อ · ถูก ${done.filter(x => x.ok).length} ข้อ (ยังไม่ใช่ผลสุดท้าย)</p><div class="scroll"><table class="items"><thead><tr><th>#</th><th>ระดับ</th><th>คำถาม</th><th>นักเรียนตอบ</th><th>เฉลย</th><th></th></tr></thead><tbody>${rows.map(x => `<tr class="${x.ok === false ? 'bad' : ''}"><td>${esc(x.n)}</td><td>${esc(x.lv)}</td><td class="q">${esc(x.q)}</td><td>${esc(x.chosen)}${x.fifty ? ' <span class="pill w">50/50</span>' : ''}</td><td>${esc(x.key)}</td><td>${x.ok === null ? '<span class="pill">ยังไม่ตอบ</span>' : x.ok ? '<span class="pill ok">✓</span>' : '<span class="pill no">✗</span>'}</td></tr>`).join('')}</tbody></table></div>
+     ${st.essay || st.essay2 ? `<h3>งานเขียนที่เขียนไว้ · Writing so far</h3><div class="essay">${esc([st.essay, st.essay2].filter(Boolean).join('\n\n'))}</div>` : ''}`;
+  } else {
+    const ids = Object.keys(ans).filter(k => ans[k] !== '' && ans[k] !== null && ans[k] !== undefined);
+    rows = `<p class="fine">ตอบแล้ว ${ids.length} ข้อ · ถูกผิดและเฉลยจะแสดงเมื่อนักเรียนทำจบ</p><div class="scroll"><table class="items"><thead><tr><th>ข้อ</th><th>นักเรียนตอบ</th></tr></thead><tbody>${ids.map(k => `<tr><td>${esc(k)}</td><td>${esc(typeof ans[k] === 'object' ? JSON.stringify(ans[k]) : ans[k])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  L.innerHTML = `<p class="noprint"><a href="${ma ? '#maths' : '#'}">← กลับ · Back</a> · <a href="javascript:print()">พิมพ์ / PDF · Print</a></p>
+   <div class="card"><span class="pill w">กำลังทำ / ยังไม่จบ · In progress</span> <span class="pill">${ma ? 'คณิต · Maths' : 'อังกฤษ · English'}</span>
+   <h2 style="font-size:30px">${esc(p.Name)} ${p.Nickname ? '<span class="th">· ' + esc(p.Nickname) + '</span>' : ''}</h2>
+   <p class="th">อัปเดตล่าสุด ${when(p.Received)} · ตอบแล้ว ${esc(p['Answered so far'])} ข้อ · ${esc(p['Where they are'] || '')}</p>
+   <div class="kv"><div>โทร<b>${g.Phone ? `<a href="tel:${esc(String(g.Phone).replace(/[^0-9+]/g, ''))}">${esc(g.Phone)}</a>` : esc(p.Phone || '-')}</b></div><div>อีเมล<b>${esc(g.Email || '-')}</b></div><div>ชั้น · Grade<b>${esc(g.Grade || p.Grade || '-')}</b></div><div>LINE<b>${esc(g.LINE || '-')}</b></div></div></div>
+   <div class="card"><h3>คำตอบจนถึงตอนนี้ · Answers so far</h3>${rows}</div>`;
+  scrollTo(0, 0);
+}
+
 function route() {
   if (!data) return;
-  const m = /^#r(\d+)$/.exec(location.hash), mm = /^#m(\d+)$/.exec(location.hash);
-  if (m) renderDetail(+m[1]).catch(() => {}); else if (mm) renderMaths(+mm[1]).catch(() => {}); else renderList(location.hash === '#maths' ? 'maths' : '');
+  const h = location.hash, m = /^#r(\d+)$/.exec(h), mm = /^#m(\d+)$/.exec(h), pp = /^#p(\d+)$/.exec(h);
+  if (m) renderDetail(+m[1]).catch(() => {}); else if (mm) renderMaths(+mm[1]).catch(() => {}); else if (pp) renderProgress(+pp[1]).catch(() => {});
+  else if (h === '#people') renderPeople().catch(() => {}); else renderList(h === '#maths' ? 'maths' : '');
 }
 addEventListener('hashchange', route);
 if (pw) load().catch(() => logout());

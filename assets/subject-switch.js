@@ -29,7 +29,8 @@
       else if (st === 'soon') h += `<span class="ksw-t ksw-soon" style="${style}" title="Coming soon">${inner}</span>`;
       else h += `<a class="ksw-t" href="../${t.path}" style="${style}">${inner}</a>`;
     });
-    h += '<p class="ksw-note">คำตอบบันทึกอัตโนมัติ สลับวิชาได้ตลอด ไม่หาย · Answers save, switch any time</p>';
+    const me = KATZ.me && KATZ.me();
+    h += '<p class="ksw-note">คำตอบบันทึกอัตโนมัติ สลับวิชาได้ตลอด ไม่หาย' + (me ? ' · รหัสนักเรียน <b>' + String(me.id).replace(/[^A-Z0-9]/gi, '') + '</b> · <a href="../my.html" style="color:inherit">หน้าของฉัน</a>' : '') + '</p>';
     bar.innerHTML = h;
     document.body.insertBefore(bar, document.body.firstChild);
   }

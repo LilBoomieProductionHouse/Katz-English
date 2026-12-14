@@ -12,17 +12,20 @@ function setup() {
   if (ss.getSheets().length > 3 && first.getLastRow() === 0) ss.deleteSheet(first);
   MailApp.getRemainingDailyQuota();
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('TEACHER_PASSWORD')) props.setProperty('TEACHER_PASSWORD', newPassword());
+  if (!props.getProperty('TEACHER_PASSWORD')) props.setProperty('TEACHER_PASSWORD', newPassword());   // ครูบูม
+  if (!props.getProperty('PW_BIG')) props.setProperty('PW_BIG', newPassword());                         // ครูบิ๊ก
   Logger.log('Your records sheet: ' + ss.getUrl());
-  Logger.log('Teacher page password: ' + props.getProperty('TEACHER_PASSWORD') + '  (run newTeacherPassword to change it)');
+  Logger.log('Teacher portal (teacher.html) passwords:');
+  Logger.log('  ครูบูม · Boom: ' + props.getProperty('TEACHER_PASSWORD'));
+  Logger.log('  ครูบิ๊ก · Big: ' + props.getProperty('PW_BIG'));
+  Logger.log('Run newPasswordBoom or newPasswordBig to change one.');
 }
 
-// Run this from the editor to replace the teacher page password.
-function newTeacherPassword() {
-  const pw = newPassword();
-  PropertiesService.getScriptProperties().setProperty('TEACHER_PASSWORD', pw);
-  Logger.log('New teacher page password: ' + pw);
-}
+// Run one of these from the editor to replace a teacher's password.
+function newPasswordBoom() { const pw = newPassword(); PropertiesService.getScriptProperties().setProperty('TEACHER_PASSWORD', pw); Logger.log('New password for ครูบูม: ' + pw); }
+function newPasswordBig() { const pw = newPassword(); PropertiesService.getScriptProperties().setProperty('PW_BIG', pw); Logger.log('New password for ครูบิ๊ก: ' + pw); }
+function newTeacherPassword() { newPasswordBoom(); }
+const TEACHERS = {boom: {prop: 'TEACHER_PASSWORD', name: 'ครูบูม', subject: 'english'}, big: {prop: 'PW_BIG', name: 'ครูบิ๊ก', subject: 'maths'}};
 
 function newPassword() {
   const c = 'abcdefghjkmnpqrstuvwxyz23456789', b = Utilities.getUuid().replace(/-/g, '');
@@ -63,6 +66,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.action === 'student') return out(student(d));
     if (d.action) return out(teacher(d));
     if (!TAB[d.type] || d.website) return out({ok: false});
     if ((d.type === 'result' || d.type === 'mathsResult') && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
@@ -84,15 +88,24 @@ function teacher(d) {
   const cache = CacheService.getScriptCache();
   const fails = +(cache.get('fails') || 0);
   if (fails >= 10) return {ok: false, error: 'locked', message: 'Too many wrong passwords. Try again in 15 minutes.'};
-  const pw = PropertiesService.getScriptProperties().getProperty('TEACHER_PASSWORD');
+  const who = TEACHERS[d.user] ? d.user : 'boom', T0 = TEACHERS[who];
+  const pw = PropertiesService.getScriptProperties().getProperty(T0.prop);
   if (!pw || String(d.password || '') !== pw) {
     cache.put('fails', String(fails + 1), 900);
     Utilities.sleep(800);
     return {ok: false, error: 'auth'};
   }
   const T = d.tab === 'maths' ? 'mathsResult' : 'result';
-  if (d.action === 'list') return {ok: true, results: rows('result').map(summary), maths: rows('mathsResult').map(summary), registrations: rows('registration').length,
-    progress: rows('progress').filter(r => r.Finished !== 'yes').map(r => ({Updated: r.Received, rid: r['Registration ID'], Subject: r.Subject, Name: r.Name, Nickname: r.Nickname, Phone: r.Phone, Grade: r.Grade, Answered: r['Answered so far'], Where: r['Where they are']}))};
+  cache.remove('fails');
+  if (d.action === 'people') return {ok: true, registrations: rows('registration').map(personRow), enrolments: rows('enrolment').map(personRow)};
+  if (d.action === 'getProgress') {
+    const r = rows('progress').find(x => String(x.row) === String(d.row));
+    if (!r) return {ok: false, error: 'not-found'};
+    const reg = rows('registration').filter(x => String(x.ID).replace(/^'/, '') === String(r['Registration ID']).replace(/^'/, '')).pop() || null;
+    return {ok: true, progress: r, registration: reg};
+  }
+  if (d.action === 'list') return {ok: true, me: {user: who, name: T0.name, subject: T0.subject}, results: rows('result').map(summary), maths: rows('mathsResult').map(summary), registrations: rows('registration').length,
+    progress: rows('progress').filter(r => r.Finished !== 'yes').map(r => ({row: r.row, Updated: r.Received, rid: r['Registration ID'], Subject: r.Subject, Name: r.Name, Nickname: r.Nickname, Phone: r.Phone, Grade: r.Grade, Answered: r['Answered so far'], Where: r['Where they are']}))};
   if (d.action === 'get') {
     const r = rows(T).find(x => String(x.row) === String(d.row));
     if (!r) return {ok: false, error: 'not-found'};
@@ -104,7 +117,7 @@ function teacher(d) {
     const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
     const row = +d.row;
     if (!(row >= 2 && row <= sh.getLastRow())) return {ok: false, error: 'not-found'};
-    const set = {'Writing mark': d.writingMark, 'Speaking mark': d.speakingMark, 'Final level': d.finalLevel, 'Teacher notes': d.notes, 'Reviewed': new Date()};
+    const set = {'Writing mark': d.writingMark, 'Speaking mark': d.speakingMark, 'Final level': d.finalLevel, 'Teacher notes': d.notes, 'Reviewed': new Date(), 'Reviewed by': T0.name};
     Object.keys(set).forEach(h => {
       if (set[h] === undefined) return;
       let c = head.indexOf(h) + 1;
@@ -127,8 +140,32 @@ function rows(type) {
   });
 }
 
+// A student signs back in on any device with their phone number and student code.
+function student(d) {
+  const cache = CacheService.getScriptCache(), key = 'sf' + String(d.phone || '').replace(/\D/g, '');
+  if (+(cache.get(key) || 0) >= 8) return {ok: false, error: 'locked'};
+  const digits = v => String(v || '').replace(/\D/g, '');
+  const code = String(d.code || '').trim().toUpperCase();
+  const reg = rows('registration').filter(x => String(x.ID).replace(/^'/, '').toUpperCase() === code && digits(x.Phone).slice(-9) === digits(d.phone).slice(-9) && digits(d.phone).length >= 9).pop();
+  if (!reg) { cache.put(key, String(+(cache.get(key) || 0) + 1), 900); Utilities.sleep(600); return {ok: false, error: 'not-found'}; }
+  const id = code;
+  const mine = t => rows(t).filter(x => String(x['Registration ID']).replace(/^'/, '').toUpperCase() === id)
+    .map(x => ({at: x.Received, level: x['Final level'] || x.Level, score: x.Score, name: x['Level name'] || '', reviewed: !!x.Reviewed, notes: x['Teacher notes'] ? 'มีข้อความจากครู' : ''}));
+  const clean2 = v => typeof v === 'string' ? v.replace(/^'/, '') : v;
+  const r = {id, name: clean2(reg.Name), nick: clean2(reg.Nickname), phone: clean2(reg.Phone), email: clean2(reg.Email), dob: clean2(reg['Date of birth']), grade: clean2(reg.Grade),
+    goal: clean2(reg.Goal), school: clean2(reg.School), age: reg.Age, minor: reg['Under 20'] === 'yes', consentVersion: clean2(reg['Consent version'])};
+  return {ok: true, reg: r, english: mine('result'), maths: mine('mathsResult'),
+    progress: rows('progress').filter(x => String(x['Registration ID']).replace(/^'/, '').toUpperCase() === id).map(x => ({subject: x.Subject, answered: x['Answered so far'], finished: x.Finished === 'yes', at: x.Received}))};
+}
+
+function personRow(r) {
+  const o = {};
+  Object.keys(r).forEach(k => { if (!/consent version|^Consent$|Marketing|Parent consent/i.test(k)) o[k] = typeof r[k] === 'string' ? r[k].replace(/^'/, '') : r[k]; });
+  return o;
+}
+
 function summary(r) {
-  const keep = ['row', 'Received', 'Registration ID', 'Name', 'Nickname', 'Grade', 'Goal', 'Form', 'Score', 'Level', 'Level without 50/50', 'Skills', 'Reviewed', 'Final level', 'Writing mark', 'Level name'];
+  const keep = ['row', 'Received', 'Registration ID', 'Name', 'Nickname', 'Grade', 'Goal', 'Form', 'Score', 'Level', 'Level without 50/50', 'Skills', 'Reviewed', 'Reviewed by', 'Final level', 'Writing mark', 'Level name'];
   const o = {};
   keep.forEach(k => { if (r[k] !== undefined) o[k] = r[k]; });
   return o;

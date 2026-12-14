@@ -254,3 +254,17 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:800;color:var(--p
 @media(max-width:700px){.door .acts .btn{line-height:1.25}}
 .price .amt{white-space:nowrap}
 .bundle .tag{background:var(--g)!important;color:var(--p)}.s-ma .card h3{color:var(--ma-d)}
+/* student page */
+.idcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;border-color:var(--g);background:#FFFBEA}
+.idcard .code{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.idcard .code b{font:700 26px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--p)}
+@media(max-width:600px){.idcard{grid-template-columns:1fr}.idcard .code{align-items:flex-start}}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media(max-width:600px){.subjects{grid-template-columns:1fr}}
+.subj-card{border-width:3px;display:flex;flex-direction:column;gap:6px;padding-top:18px}
+.subj-card.en{border-color:var(--en)}.subj-card.ma{border-color:var(--ma)}
+.subj-card h3{margin:6px 0 0;font-size:24px}.subj-card h3 small{font-size:15px;color:var(--mu);font-weight:600}
+.subj-card .btn{margin-top:auto}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+ol.steps{padding-left:20px;margin:0 0 16px}ol.steps li{margin:4px 0}
+[hidden]{display:none!important}

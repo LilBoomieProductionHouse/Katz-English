@@ -77,3 +77,16 @@ KATZ.collect = function (form) {
   d.consentVersion = KATZ.CONSENT_VERSION;
   return d;
 };
+
+// Read-back calls (student sign-in). Apps Script answers simple CORS requests.
+KATZ.api = async function (body) {
+  if (!KATZ.ENDPOINT) throw new Error('not-configured');
+  const r = await fetch(KATZ.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return r.json();
+};
+// The registration on this device, if any.
+KATZ.me = function () { try { const r = JSON.parse(localStorage.getItem('katz-reg') || 'null'); return r && r.id ? r : null; } catch (e) { return null; } };
+// Sign out on this device: forget the student and their unfinished answers here (results stay with the teacher).
+KATZ.signOut = function () {
+  try { ['katz-reg', 'katz-done-english', 'katz-done-maths'].concat(Object.values(KATZ.TESTS).map(t => t.save)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+};
