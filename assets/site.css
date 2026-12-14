@@ -159,3 +159,14 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:800;color:var(--p
 .flow li b{width:28px;height:28px;border-radius:50%;background:var(--line);color:var(--p);display:grid;place-items:center}
 .flow li.on{border-color:var(--p);color:var(--p)}.flow li.on b{background:var(--g)}
 .on-test .mbar,.on-test .fab{display:none!important}body.on-test{padding-bottom:0}
+.tutors{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.tutor .th2{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.tutor .th2 img{width:88px;height:88px;object-fit:cover;object-position:top;border-radius:50%;border:3px solid var(--g);background:var(--p)}
+.tutor .ava{width:88px;height:88px;border-radius:50%;background:var(--p);color:var(--g);display:grid;place-items:center;font-size:40px;font-weight:800;border:3px solid var(--g);flex:none}
+.tutor h3{margin:4px 0 0}
+.tutor .scores b{font-size:24px}
+.tutor ul{font-size:15px}
+.promo{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:18px;border:3px dashed var(--p);background:#FFFBEA}
+.promo h3{font-size:24px}.promo s{color:var(--mu);font-weight:400}.promo b{color:var(--p);font-size:30px}
+.promo .pa{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:700px){.promo{grid-template-columns:1fr}}
