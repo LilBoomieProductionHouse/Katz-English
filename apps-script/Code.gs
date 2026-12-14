@@ -31,7 +31,7 @@ function newPassword() {
   return pw.slice(0, 4) + '-' + pw.slice(4, 8) + '-' + pw.slice(8);
 }
 
-const TAB = {registration: 'Registrations', result: 'Results', mathsResult: 'Maths Results', enrolment: 'Enrolments'};
+const TAB = {registration: 'Registrations', result: 'Results', mathsResult: 'Maths Results', enrolment: 'Enrolments', progress: 'In progress'};
 
 // Column order and labels. Any other field is added as a new column at the end.
 const COLS = {
@@ -41,6 +41,7 @@ const COLS = {
     'cps', 'helpers', 'writing', 'answers', 'minutes', 'uneven', 'away', 'pasted', 'startedAt', 'finishedAt', 'summary'],
   mathsResult: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'total', 'level', 'levelName', 'levelWithHelp', 'startLevel', 'path',
     'strands', 'nextTopics', 'challenge', 'helpers', 'stageScores', 'byLevel', 'minutes', 'breaks', 'away', 'attempt', 'note', 'startedAt', 'finishedAt', 'summary', 'items'],
+  progress: ['receivedAt', 'rid', 'subject', 'name', 'nick', 'phone', 'grade', 'answered', 'position', 'finished', 'startedAt', 'state'],
   enrolment: ['receivedAt', 'id', 'name', 'nick', 'phone', 'email', 'dob', 'age', 'grade', 'gender', 'school', 'lineId', 'instagram', 'tiktok',
     'goal', 'course', 'mode', 'times', 'note', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion'],
 };
@@ -51,7 +52,7 @@ const LABEL = {receivedAt: 'Received', id: 'ID', rid: 'Registration ID', name: '
   course: 'Course', mode: 'Mode', times: 'Times', note: 'Note', form: 'Form', total: 'Score', level: 'Level',
   levelNoHelp: 'Level without 50/50', skills: 'Skills', cps: 'Checkpoints', helpers: 'Helpers', writing: 'Writing', answers: 'Answers',
   minutes: 'Minutes per stage', uneven: 'Uneven profile', away: 'Left the page', pasted: 'Pasted text', startedAt: 'Started',
-  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail', subject: 'First test', levelName: 'Level name', levelWithHelp: 'Level with helpers', startLevel: 'Start level', path: 'Path',
+  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail', subject: 'Subject', answered: 'Answered so far', position: 'Where they are', finished: 'Finished', state: 'Saved answers', levelName: 'Level name', levelWithHelp: 'Level with helpers', startLevel: 'Start level', path: 'Path',
   strands: 'Strands', nextTopics: 'Next topics', challenge: 'Challenge', stageScores: 'Stage scores', byLevel: 'By level', breaks: 'Breaks', attempt: 'Attempt'};
 // Kept as text so Sheets does not drop a leading 0 or turn them into dates or numbers.
 const TEXT = {phone: 1, parentContact: 1, lineId: 1, dob: 1, id: 1, rid: 1};
@@ -66,8 +67,10 @@ function doPost(e) {
     if (!TAB[d.type] || d.website) return out({ok: false});
     if ((d.type === 'result' || d.type === 'mathsResult') && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
     d.receivedAt = new Date();
+    if (d.type === 'progress') { progress(d); return out({ok: true}); }
     write(d);
     notify(d);
+    if (d.type === 'result' || d.type === 'mathsResult') progress({type: 'progress', receivedAt: d.receivedAt, rid: d.rid, subject: d.type === 'mathsResult' ? 'maths' : 'english', name: d.name, finished: true});
     return out({ok: true});
   } catch (err) {
     return out({ok: false, error: String(err)});
@@ -88,7 +91,8 @@ function teacher(d) {
     return {ok: false, error: 'auth'};
   }
   const T = d.tab === 'maths' ? 'mathsResult' : 'result';
-  if (d.action === 'list') return {ok: true, results: rows('result').map(summary), maths: rows('mathsResult').map(summary), registrations: rows('registration').length};
+  if (d.action === 'list') return {ok: true, results: rows('result').map(summary), maths: rows('mathsResult').map(summary), registrations: rows('registration').length,
+    progress: rows('progress').filter(r => r.Finished !== 'yes').map(r => ({Updated: r.Received, rid: r['Registration ID'], Subject: r.Subject, Name: r.Name, Nickname: r.Nickname, Phone: r.Phone, Grade: r.Grade, Answered: r['Answered so far'], Where: r['Where they are']}))};
   if (d.action === 'get') {
     const r = rows(T).find(x => String(x.row) === String(d.row));
     if (!r) return {ok: false, error: 'not-found'};
@@ -128,6 +132,24 @@ function summary(r) {
   const o = {};
   keep.forEach(k => { if (r[k] !== undefined) o[k] = r[k]; });
   return o;
+}
+
+// One row per student and subject in "In progress", updated as they answer,
+// so the teacher can see unfinished attempts too.
+function progress(d) {
+  if (d.reg) ['name', 'nick', 'phone', 'grade'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
+  const sh = sheet('progress'), n = sh.getLastRow();
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const keyOf = {}; Object.keys(LABEL).forEach(k => { keyOf[LABEL[k]] = k; });
+  const keys = head.map(h => keyOf[h] || h);
+  const ri = keys.indexOf('rid'), si = keys.indexOf('subject');
+  let row = 0;
+  if (n > 1) {
+    const v = sh.getRange(2, 1, n - 1, keys.length).getValues();
+    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][ri]).replace(/^'/, '') === String(d.rid) && String(v[i][si]) === String(d.subject)) { row = i + 2; break; }
+  }
+  if (!row) { sh.appendRow(keys.map(k => { const x = clean(value(k, d[k])); return TEXT[k] && x !== '' ? "'" + x : x; })); return; }
+  keys.forEach((k, j) => { if (d[k] !== undefined && k !== 'rid') sh.getRange(row, j + 1).setValue(clean(value(k, d[k]))); });
 }
 
 function doGet() { return out({ok: true, service: 'Katz English'}); }
