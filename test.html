@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วัดระดับภาษาอังกฤษฟรี · Katz × Korat English</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="Katz × Korat logo"><span>Katz × Korat English<small>อังกฤษแมวแมว by พี่บูม</small></span></a>
+  <nav><a href="index.html#courses">คอร์สเรียน</a><a href="index.html#price">ราคา</a><a href="enrol.html">สมัครเรียน</a><a class="cta" href="test.html">วัดระดับฟรี</a></nav>
+</div></header>
+
+<section><div class="wrap narrow">
+ <h2>วัดระดับภาษาอังกฤษฟรี</h2>
+ <p class="lead">Which Katz cat are you? ทำแบบทดสอบ 4 ด่าน ไวยากรณ์ การอ่าน การฟัง และการเขียน ประมาณ 30–40 นาที รู้ผลทันทีแยกทุกทักษะ และพี่บูมจะได้รับผลของคุณอัตโนมัติ</p>
+ <div class="grid" style="margin-bottom:20px">
+  <div class="card"><h3>🎧 เตรียมหูฟัง</h3>ด่านการฟังมีเสียง เปิดเสียงหรือใส่หูฟัง</div>
+  <div class="card"><h3>🧠 ทำด้วยตัวเอง</h3>ไม่ใช้พจนานุกรม แอปแปล หรือให้คนช่วย ผลจะได้ตรงกับระดับจริง</div>
+  <div class="card"><h3>⏸ พักได้</h3>ปิดแล้วกลับมาทำต่อบนเครื่องเดิมได้ คำตอบบันทึกอัตโนมัติ</div>
+ </div>
+ <form class="card" id="f" novalidate>
+ <h3>ลงทะเบียนก่อนเริ่ม · Register to start</h3>
+ <div class="row">
+  <div><label for="name">ชื่อ–นามสกุล · Full name</label><input id="name" name="name" required autocomplete="name"></div>
+  <div><label for="nick">ชื่อเล่น · Nickname <span class="opt">(ไม่บังคับ)</span></label><input id="nick" name="nick"></div>
+ </div>
+ <div class="row">
+  <div><label for="grade">ระดับชั้น · Grade</label><select id="grade" name="grade" required><option value="">เลือก · Choose</option><option>ป.1</option><option>ป.2</option><option>ป.3</option><option>ป.4</option><option>ป.5</option><option>ป.6</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option><option>มหาวิทยาลัย / University</option><option>ทำงานแล้ว / Working adult</option><option>อื่น ๆ / Other</option></select></div>
+  <div><label for="by">ปีเกิด · Birth year <span class="opt">(พ.ศ. หรือ ค.ศ.)</span></label><input id="by" name="birthYear" inputmode="numeric" pattern="(19|20|25)[0-9]{2}" maxlength="4" required placeholder="เช่น 2552 หรือ 2009"></div>
+ </div>
+ <div class="row">
+  <div><label for="phone">เบอร์โทร · Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+  <div><label for="line">LINE ID <span class="opt">(ไม่บังคับ)</span></label><input id="line" name="lineId"></div>
+ </div>
+ <div class="row">
+  <div><label for="email">อีเมล · Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+  <div><label for="goal">เป้าหมาย · Goal</label><select id="goal" name="goal" required><option value="">เลือก · Choose</option><option>ติวเกรด / School grades</option><option>TGAT / A-Level / TCAS</option><option>O-NET / สอบเข้า ม.1, ม.4</option><option>IELTS / เรียนต่อต่างประเทศ</option><option>TOEIC / CU-TEP / งาน</option><option>พูดและใช้งานจริง / Everyday English</option></select></div>
+ </div>
+ <p class="fine">ใส่เบอร์โทร อีเมล หรือ LINE อย่างน้อย 1 ช่อง เพื่อให้พี่บูมส่งผลและติดต่อกลับได้</p>
+ <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <div class="consent">
+  <label class="check"><input type="checkbox" name="consentData" required><span>ฉันยินยอมให้ Katz × Korat English เก็บและใช้ข้อมูลข้างต้น และผลแบบทดสอบ (รวมถึงงานเขียน) เพื่อติดต่อ ส่งผล และวางแผนการเรียน ตาม<a href="privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> และถอนความยินยอมได้ทุกเมื่อทาง LINE หรือโทรศัพท์<br><span class="th">I agree that Katz × Korat English may keep and use this information and my test results, including my writing, to contact me, send my results and plan my lessons, as set out in the privacy notice. I can withdraw at any time.</span></span></label>
+  <label class="check"><input type="checkbox" name="consentMarketing"><span>รับข่าวคอร์สใหม่และโปรโมชันทาง LINE / อีเมล <span class="opt">(ไม่บังคับ)</span></span></label>
+  <div class="parent" hidden>
+   <p><b>ผู้เรียนอายุต่ำกว่า 20 ปี ต้องได้รับความยินยอมจากผู้ปกครอง</b><br><span class="th">Students under 20 need a parent's or guardian's consent (Thai PDPA).</span></p>
+   <div class="row">
+    <div><label for="pn">ชื่อผู้ปกครอง · Parent's name</label><input id="pn" name="parentName" data-req></div>
+    <div><label for="pc">เบอร์โทร หรือ LINE ผู้ปกครอง · Parent's phone or LINE</label><input id="pc" name="parentContact" data-req></div>
+   </div>
+   <label class="check"><input type="checkbox" name="consentParent" data-req><span>ฉันเป็นผู้ปกครองของผู้เรียน และยินยอมตามข้อความข้างต้นแทนผู้เรียน <span class="th">I am the student's parent or guardian and I give this consent for them.</span></span></label>
+  </div>
+ </div>
+ <button class="btn go" type="submit" style="margin-top:18px;width:100%">เริ่มทำแบบทดสอบ · Start the test →</button>
+ <div id="msg" class="msg" hidden role="status"></div>
+ </form>
+</div></section>
+<script>
+(function(){
+ const f=document.getElementById('f'), m=document.getElementById('msg'), b=f.querySelector('button[type=submit]');
+ KATZ.bindParent(f);
+ f.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const d=KATZ.collect(f);
+  if(d.website) return;
+  if(!f.reportValidity()) return;
+  if(!d.phone && !d.email && !d.lineId){ m.className='msg err'; m.textContent='กรุณาใส่เบอร์โทร อีเมล หรือ LINE อย่างน้อย 1 ช่อง · Please give at least one way to contact you.'; m.hidden=false; return; }
+  if(KATZ.age(d.birthYear)===null || KATZ.age(d.birthYear)<3 || KATZ.age(d.birthYear)>99){ m.className='msg err'; m.textContent='ปีเกิดไม่ถูกต้อง · Please check the birth year.'; m.hidden=false; return; }
+  delete d.website; d.id=KATZ.id();
+  b.disabled=true; m.hidden=true;
+  localStorage.setItem('katz-reg', JSON.stringify(d));
+  try{ await KATZ.send('registration', d); }catch(err){ /* kept in the outbox; the result carries the registration too */ }
+  location.href='test/index.html?rid='+encodeURIComponent(d.id)+'&name='+encodeURIComponent(d.name)+'&nick='+encodeURIComponent(d.nick||'')+'&grade='+encodeURIComponent(d.grade)+'&goal='+encodeURIComponent(d.goal)+'&email='+encodeURIComponent(d.email||'');
+ });
+})();
+</script><footer><div class="wrap">
+  <div><b>Katz × Korat English · อังกฤษแมวแมว</b><br>เรียนออนไลน์ทั่วประเทศ หรือที่ร้าน Katz × Korat ตลาดโคกสูง โคราช</div>
+  <div>โทร <a href="tel:0653299193">065 329 9193</a><br>LINE <a href="https://line.me/ti/p/0PMoLnliS-">boombalmkub</a></div>
+  <div><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a></div>
+</div></footer>
+</body>
+</html>

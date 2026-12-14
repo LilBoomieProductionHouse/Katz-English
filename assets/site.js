@@ -1,0 +1,60 @@
+// Katz English website: shared settings and the form sender.
+// ENDPOINT is the Google Apps Script web-app URL (see apps-script/SETUP.md).
+window.KATZ = {
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycby7jXTsGw_ewZFTrPr27uk_K7W_y-Vt4onxQNK76NQSioOIsePBcfdRUmKcVj70iGftCQ/exec', // paste the /exec URL here after deploying the Apps Script
+  LINE_URL: 'https://line.me/ti/p/0PMoLnliS-',
+  LINE_ID: 'boombalmkub',
+  PHONE: '065 329 9193',
+  CONSENT_VERSION: '2026-12-14',
+};
+
+// Send one record to the teacher's private Google Sheet.
+// text/plain avoids a CORS preflight, which Apps Script does not answer.
+KATZ.send = async function (type, data) {
+  const body = JSON.stringify(Object.assign({type, sentAt: new Date().toISOString(), page: location.pathname}, data));
+  // Keep a local copy so nothing is lost if the network fails.
+  try {
+    const q = JSON.parse(localStorage.getItem('katz-outbox') || '[]');
+    q.push(body); localStorage.setItem('katz-outbox', JSON.stringify(q.slice(-20)));
+  } catch (e) {}
+  if (!KATZ.ENDPOINT) throw new Error('not-configured');
+  await fetch(KATZ.ENDPOINT, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body});
+  try {
+    const q = JSON.parse(localStorage.getItem('katz-outbox') || '[]').filter(x => x !== body);
+    localStorage.setItem('katz-outbox', JSON.stringify(q));
+  } catch (e) {}
+  return true;
+};
+
+KATZ.id = function () {
+  const a = new Uint8Array(6); crypto.getRandomValues(a);
+  return 'K' + Date.now().toString(36).toUpperCase().slice(-5) + Array.from(a, b => (b % 36).toString(36)).join('').toUpperCase();
+};
+
+// Age from a birth year (Buddhist or Christian era).
+KATZ.age = function (y) {
+  y = +y; if (!y) return null;
+  if (y > 2400) y -= 543;
+  return new Date().getFullYear() - y;
+};
+
+// Show the parent-consent block when the student is under 20 (Thai PDPA, section 20).
+KATZ.bindParent = function (form) {
+  const by = form.querySelector('[name=birthYear]'), box = form.querySelector('.parent');
+  const upd = () => {
+    const a = KATZ.age(by.value), minor = a !== null && a < 20;
+    box.hidden = !minor;
+    box.querySelectorAll('input').forEach(i => { i.required = minor && i.dataset.req !== undefined; });
+  };
+  by.addEventListener('input', upd); upd();
+};
+
+KATZ.collect = function (form) {
+  const d = {};
+  new FormData(form).forEach((v, k) => { d[k] = typeof v === 'string' ? v.trim() : v; });
+  form.querySelectorAll('input[type=checkbox]').forEach(c => { d[c.name] = c.checked; });
+  d.age = KATZ.age(d.birthYear);
+  d.minor = d.age !== null && d.age < 20;
+  d.consentVersion = KATZ.CONSENT_VERSION;
+  return d;
+};
