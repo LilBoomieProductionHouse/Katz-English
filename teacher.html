@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher review · Katz × Korat English</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<style>
+body{padding-bottom:40px}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}
+.bar2 input,.bar2 select{width:auto;flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--p);color:#fff;font-weight:600;font-size:14px}
+tr.r{cursor:pointer}tr.r:hover td{background:#F6F0FC}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;font-size:13px;background:#EEE7FB;color:var(--p)}
+.pill.ok{background:#E3F4E8;color:var(--ok)}.pill.no{background:#FCE9E7;color:var(--err)}.pill.w{background:#FFF1C2;color:#7A5A00}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kv div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.kv b{display:block;font-size:17px;color:var(--p);overflow-wrap:anywhere}
+.sk2{display:grid;grid-template-columns:110px minmax(0,1fr) 60px;gap:10px;align-items:center;margin:6px 0}
+.sk2 i{display:block;height:12px;border-radius:12px;background:#EEE7FB;overflow:hidden}.sk2 i span{display:block;height:100%;background:var(--p2)}
+.essay{white-space:pre-wrap;background:#FFFDF6;border-left:5px solid var(--g);padding:12px 16px;border-radius:8px;font-size:16px}
+.items td.q{max-width:420px}
+.items tr.bad td{background:#FFF7F7}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--p);color:#fff;border-color:var(--p)}
+.flagbox{background:#FFF6D6;border-radius:12px;padding:10px 14px;margin-top:10px}
+.scroll{overflow-x:auto}
+@media(max-width:700px){table.list .hide-s{display:none}}
+@media print{header.top,.noprint,.bar2{display:none!important}body{background:#fff}.card{border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat English<small>Teacher review · สำหรับครู</small></span></a>
+  <button class="btn ghost noprint" id="out" hidden style="min-height:44px;padding:4px 14px;font-size:15px">ออกจากระบบ · Log out</button>
+</div></header>
+<main class="wrap" id="main">
+  <section id="login" style="padding:40px 0"><div class="card narrow" style="margin:auto;max-width:440px">
+    <h2 style="font-size:28px">ห้องครู · Teacher room</h2>
+    <p class="th">ดูผลแบบทดสอบของนักเรียน ใช้รหัสผ่านครูเท่านั้น</p>
+    <form id="lf"><label for="pw">รหัสผ่าน · Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn go" style="width:100%;margin-top:14px">เข้าสู่ระบบ · Log in</button><div id="lm" class="msg err" hidden role="alert"></div></form>
+    <p class="fine">ข้อมูลนักเรียนโหลดจาก Google Sheet ของครูหลังตรวจรหัสผ่านที่เซิร์ฟเวอร์เท่านั้น และไม่ถูกเก็บไว้ในเครื่องนี้ ออกจากระบบอัตโนมัติเมื่อไม่ใช้งาน 30 นาที</p>
+  </div></section>
+  <section id="list" hidden style="padding:24px 0"></section>
+  <section id="detail" hidden style="padding:24px 0"></section>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/^'/, '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV = ['Pre-A1','A1','A2','B1','B2','C1'];
+const SKILL = {grammar:'Grammar · ไวยากรณ์', reading:'Reading · การอ่าน', listening:'Listening · การฟัง', sentence:'Sentence skills · ทักษะประโยค'};
+const STAGE_SKILL = ['grammar','reading','listening','sentence'];
+let pw = sessionStorage.getItem('katz-t') || '', data = null, DATA = null, idle;
+
+async function api(body) {
+  const r = await fetch(KATZ.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({password: pw}, body))});
+  const j = await r.json();
+  if (!j.ok && (j.error === 'auth' || j.error === 'locked')) { logout(j.error === 'locked' ? j.message : 'รหัสผ่านไม่ถูกต้อง · Wrong password'); throw new Error('auth'); }
+  return j;
+}
+function logout(msg) {
+  pw = ''; data = null; sessionStorage.removeItem('katz-t');
+  $('#list').hidden = $('#detail').hidden = true; $('#list').innerHTML = $('#detail').innerHTML = '';
+  $('#login').hidden = false; $('#out').hidden = true;
+  if (msg) { $('#lm').textContent = msg; $('#lm').hidden = false; }
+}
+function touch() { clearTimeout(idle); idle = setTimeout(() => logout('ออกจากระบบอัตโนมัติ · Logged out after 30 minutes idle'), 30 * 60 * 1000); }
+['click','keydown','scroll'].forEach(e => addEventListener(e, touch, {passive: true}));
+$('#out').onclick = () => logout();
+
+$('#lf').onsubmit = async e => {
+  e.preventDefault(); pw = $('#pw').value.trim(); $('#lm').hidden = true;
+  const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'กำลังตรวจ… · Checking…';
+  try { await load(); sessionStorage.setItem('katz-t', pw); $('#pw').value = ''; }
+  catch (err) { if (err.message !== 'auth') { $('#lm').textContent = 'เชื่อมต่อไม่ได้ ลองอีกครั้ง · Could not connect. Try again.'; $('#lm').hidden = false; } }
+  b.disabled = false; b.textContent = 'เข้าสู่ระบบ · Log in';
+};
+
+async function load() {
+  data = await api({action: 'list'});
+  $('#login').hidden = true; $('#out').hidden = false; touch();
+  route();
+}
+
+function lvlPill(l) { return l ? `<span class="pill">${esc(l)}</span>` : ''; }
+function when(t) { const d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}); }
+
+function renderList() {
+  const res = (data.results || []).slice().reverse();
+  $('#detail').hidden = true; const L = $('#list'); L.hidden = false;
+  L.innerHTML = `<h2>ผลแบบทดสอบ · Test results</h2>
+   <p class="lead" style="margin-bottom:0">${res.length} attempts · ${data.registrations} sign-ups · ยังไม่ตรวจ ${res.filter(r => !r.Reviewed).length}</p>
+   <div class="bar2 noprint"><input id="q" type="search" placeholder="ค้นหาชื่อ · Search name" aria-label="Search"><select id="fl" aria-label="Filter"><option value="">ทั้งหมด · All</option><option value="new">ยังไม่ตรวจ · Not reviewed</option><option value="done">ตรวจแล้ว · Reviewed</option></select><button class="btn ghost" id="rf" style="color:var(--p)">รีเฟรช · Refresh</button></div>
+   <div class="scroll"><table class="list"><thead><tr><th>นักเรียน · Student</th><th>ระดับ · Level</th><th>คะแนน</th><th class="hide-s">ชั้น · Grade</th><th class="hide-s">ส่งเมื่อ · Sent</th><th>สถานะ</th></tr></thead><tbody id="tb"></tbody></table></div>
+   ${res.length ? '' : '<p class="card">ยังไม่มีผลแบบทดสอบ · No results yet.</p>'}`;
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), f = $('#fl').value;
+    $('#tb').innerHTML = res.filter(r => (!q || (r.Name + ' ' + r.Nickname).toLowerCase().includes(q)) && (!f || (f === 'new' ? !r.Reviewed : !!r.Reviewed)))
+      .map(r => `<tr class="r" data-row="${+r.row}" tabindex="0"><td><b>${esc(r.Name)}</b>${r.Nickname ? ' · ' + esc(r.Nickname) : ''}<br><span class="fine">${esc(r.Goal || '')}</span></td><td>${lvlPill(r['Final level'] || r.Level)}${r['Final level'] ? '<br><span class="fine">test: ' + esc(r.Level) + '</span>' : ''}</td><td>${esc(r.Score)}/40</td><td class="hide-s">${esc(r.Grade)}</td><td class="hide-s">${when(r.Received)}</td><td>${r.Reviewed ? '<span class="pill ok">ตรวจแล้ว</span>' : '<span class="pill w">รอตรวจ</span>'}</td></tr>`).join('');
+  };
+  $('#q').oninput = draw; $('#fl').onchange = draw; draw();
+  $('#rf').onclick = async () => { data = await api({action: 'list'}); renderList(); };
+  $('#tb').onclick = e => { const tr = e.target.closest('tr[data-row]'); if (tr) location.hash = 'r' + tr.dataset.row; };
+  $('#tb').onkeydown = e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-row]'); if (tr) location.hash = 'r' + tr.dataset.row; } };
+}
+
+async function testData() {
+  if (DATA) return DATA;
+  const t = await (await fetch('test/index.html', {cache: 'no-store'})).text();
+  const m = /const DATA = (\{[\s\S]*?\});\n/.exec(t);
+  DATA = m ? JSON.parse(m[1]) : {items: {}};
+  return DATA;
+}
+const keyOf = it => it.k !== undefined ? it.k : ((it.z - (it.n * 3 + 1)) % 4 + 4) % 4;
+const answersOf = it => it.answers || (it.za || []).map(a => decodeURIComponent(escape(atob(a))).split('').reverse().join(''));
+const J = v => { if (v && typeof v === 'object') return v; try { return JSON.parse(v); } catch (e) { return null; } };
+
+// Build item rows: prefer the detailed "Item detail" column; fall back to the answers string and the public test file.
+async function itemRows(r) {
+  const det = J(r['Item detail'] || r.items);
+  if (Array.isArray(det) && det.length) return det.map(x => ({n: x.n, stage: x.stage, skill: x.skill || STAGE_SKILL[(x.stage || 1) - 1], lv: x.lv, q: x.q, options: x.options, chosen: x.chosen, key: x.key, ok: x.ok, fifty: x.fifty, swapped: x.swapped, flagged: x.flagged, plays: x.plays, secs: x.secs, type: x.type}));
+  const D = await testData(), its = (D.items || {})[r.Form || 'A'] || [];
+  const ans = {}; String(r.Answers || '').split(/\s+/).forEach(t => { const m = /^(\d+)(.*)$/.exec(t); if (m) ans[m[1]] = m[2]; });
+  return its.map(it => {
+    const a = ans[it.n] || '-', letter = a[0], swapped = a.includes('S'), fifty = a.includes('*');
+    const stage = 'ABCD'.indexOf(it.p) + 1, isOrder = it.t === 'order';
+    const opts = it.o || (it.s && it.t === 'error' ? (it.s.match(/\[([A-D]):([^\]]+)\]/g) || []).map(x => x.slice(3, -1)) : null);
+    const k = isOrder ? null : keyOf(it);
+    return {n: it.n, stage, skill: STAGE_SKILL[stage - 1], lv: it.lv, type: isOrder ? 'order' : it.t || 'mc',
+      q: isOrder ? it.words.join(' / ') : (it.label ? it.label + ': ' : '') + (it.q || (it.s || '').replace(/\[[A-D]:([^\]]+)\]/g, '[$1]')),
+      options: opts, chosen: isOrder ? (letter === '✓' ? 'correct order' : letter === '✗' ? 'wrong order' : null) : ('ABCD'.indexOf(letter) >= 0 ? 'ABCD'.indexOf(letter) : null),
+      key: isOrder ? answersOf(it)[0] : k, ok: isOrder ? letter === '✓' : 'ABCD'.indexOf(letter) === k, fifty, swapped, note: swapped ? 'Swapped: the student saw a reserve item; details not stored in this attempt.' : ''};
+  });
+}
+
+const optText = (x, i) => i === null || i === undefined ? '—' : typeof i === 'number' ? `${'ABCD'[i]}. ${esc((x.options || [])[i] ?? '')}` : esc(i);
+
+async function renderDetail(row) {
+  const L = $('#detail'); $('#list').hidden = true; L.hidden = false;
+  L.innerHTML = '<p>กำลังโหลด… · Loading…</p>';
+  const j = await api({action: 'get', row});
+  if (!j.ok) { L.innerHTML = '<p class="card">ไม่พบข้อมูล · Not found. <a href="#">กลับ · Back</a></p>'; return; }
+  const r = j.result, g = j.registration || {}, sk = J(r.Skills) || {}, cps = J(r.Checkpoints) || [], help = J(r.Helpers) || {}, mins = J(r['Minutes per stage']) || [];
+  const items = await itemRows(r);
+  const essay = String(r.Writing || '');
+  const words = s => (s.match(/[A-Za-z’']+/g) || []).length;
+  const per = {}; items.forEach(x => { const s = x.skill; per[s] = per[s] || [0, 0]; per[s][1]++; if (x.ok && !x.fifty) per[s][0]++; });
+  const sv = k => sk[k] !== undefined ? sk[k] : (per[k] ? per[k][0] : 0);
+  const tot = k => per[k] ? per[k][1] : (k === 'grammar' ? 20 : 10);
+  const flags = [];
+  if (+r['Left the page'] > 0) flags.push(`ออกจากหน้าแบบทดสอบ ${esc(r['Left the page'])} ครั้ง · left the page`);
+  if (+r['Pasted text'] > 0) flags.push(`วางข้อความในงานเขียน ${esc(r['Pasted text'])} ครั้ง · pasted text into writing`);
+  if (r['Uneven profile'] && r['Uneven profile'] !== 'false' && r['Uneven profile'] !== 'no') flags.push('ผลแต่ละทักษะห่างกันมาก · uneven skill profile: check in the speaking test');
+  if (r['Level without 50/50'] && r['Level without 50/50'] !== r.Level) flags.push(`ถ้าไม่ใช้ 50/50 ระดับคือ ${esc(r['Level without 50/50'])}`);
+  L.innerHTML = `<p class="noprint"><a href="#">← กลับรายชื่อ · Back to list</a> · <a href="javascript:print()">พิมพ์ / PDF · Print</a></p>
+   <div class="card"><h2 style="font-size:30px">${esc(r.Name)} ${r.Nickname ? '<span class="th">· ' + esc(r.Nickname) + '</span>' : ''}</h2>
+   <p class="th" style="margin:4px 0 14px">ส่งเมื่อ ${when(r.Received)} · Form ${esc(r.Form)} · ID ${esc(r['Registration ID'])}</p>
+   <div class="kv"><div>ระดับจากแบบทดสอบ<b>${esc(r.Level)}</b></div><div>คะแนน<b>${esc(r.Score)} / 40</b></div><div>ชั้น · Grade<b>${esc(r.Grade || g.Grade)}</b></div><div>เป้าหมาย · Goal<b>${esc(r.Goal || g.Goal || '-')}</b></div>
+   <div>โทร<b>${g.Phone ? `<a href="tel:${esc(String(g.Phone).replace(/[^0-9+]/g, ''))}">${esc(g.Phone)}</a>` : '-'}</b></div><div>อีเมล<b>${esc(r.Email || g.Email || '-')}</b></div><div>LINE / IG / TikTok<b>${esc([g.LINE, g.Instagram, g.TikTok].filter(Boolean).join(' · ') || '-')}</b></div>
+   <div>อายุ · โรงเรียน<b>${esc(g.Age || '-')} · ${esc(g.School || '-')}</b></div>
+   ${g['Under 20'] === 'yes' || g.Minor === 'yes' ? `<div>ผู้ปกครอง (ยินยอมแล้ว)<b>${esc(g['Parent name'])} · ${esc(g['Parent contact'])}</b></div>` : ''}</div>
+   ${flags.length ? `<div class="flagbox"><b>สิ่งที่ควรดู · Check</b><br>${flags.join('<br>')}</div>` : ''}</div>
+   <div class="card"><h3>ทักษะ · Skills</h3>${Object.keys(SKILL).map(k => { const v = sv(k), t = tot(k); return `<div class="sk2"><span>${SKILL[k]}</span><i><span style="width:${t ? Math.round(v / t * 100) : 0}%"></span></i><b>${esc(v)}/${t}</b></div>`; }).join('')}
+   ${cps.length ? `<p class="fine">Checkpoints A1→C1: ${cps.map(esc).join(' · ')} (6/8 = pass)</p>` : ''}
+   <p class="fine">เวลาแต่ละด่าน (นาที): ${mins.length ? mins.map(esc).join(' · ') : '-'} · ตัวช่วย: ${esc(JSON.stringify(help))}</p></div>
+   <div class="card"><h3>งานเขียน · Writing</h3>${essay ? `<div class="essay">${esc(essay)}</div><p class="fine">${words(essay)} words</p>` : '<p class="th">ไม่ได้เขียน · No writing</p>'}
+   <details><summary>เกณฑ์ CEFR สั้น ๆ · Quick rubric</summary><p class="fine">A1: words and set phrases · A2: simple linked sentences (and, but, because), past tense · B1: connected text, mostly accurate tenses, some range · B2: clear organisation, complex sentences, few errors that block meaning · C1: flexible, precise, well-structured, natural linking.</p></details></div>
+   <form class="card noprint" id="mk"><h3>ครูให้คะแนน · Teacher marking</h3><div class="row">
+    <div><label for="wm">Writing</label><select id="wm">${['', ...LV].map(l => `<option ${l === r['Writing mark'] ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div><label for="spk">Speaking</label><select id="spk">${['', ...LV].map(l => `<option ${l === r['Speaking mark'] ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div><label for="fl2">ระดับสุดท้าย · Final level</label><select id="fl2">${['', ...LV].map(l => `<option ${l === r['Final level'] ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <label for="nt">บันทึกครู · Notes</label><textarea id="nt" rows="3">${esc(r['Teacher notes'] || '')}</textarea>
+    <button class="btn go" style="margin-top:12px">บันทึก · Save</button> <span id="mkm" class="fine" role="status"></span>
+    ${r.Reviewed ? `<p class="fine">ตรวจล่าสุด ${when(r.Reviewed)}</p>` : ''}</form>
+   <div class="card"><h3>รายข้อ · Every question</h3>
+    <div class="tabs noprint" id="tabs"><button aria-pressed="true" data-f="">ทั้งหมด ${items.length}</button><button aria-pressed="false" data-f="bad">ผิด / ไม่ตอบ ${items.filter(x => !x.ok).length}</button>${[1,2,3,4].map(s => `<button aria-pressed="false" data-f="s${s}">ด่าน ${s}</button>`).join('')}</div>
+    <div class="scroll"><table class="items"><thead><tr><th>#</th><th>ระดับ</th><th>คำถาม · Question</th><th>นักเรียนตอบ</th><th>เฉลย · Key</th><th></th></tr></thead><tbody id="it"></tbody></table></div></div>`;
+  const drawItems = f => { $('#it').innerHTML = items.filter(x => !f || (f === 'bad' ? !x.ok : 's' + x.stage === f)).map(x => `<tr class="${x.ok ? '' : 'bad'}"><td>${esc(x.n)}</td><td>${esc(x.lv)}</td><td class="q">${esc(x.q)}${x.note ? `<br><span class="fine">${esc(x.note)}</span>` : ''}</td><td>${optText(x, x.chosen)}${x.fifty ? ' <span class="pill w">50/50</span>' : ''}${x.flagged ? ' <span class="pill w">⚑</span>' : ''}${x.plays ? ` <span class="fine">▶${esc(x.plays)}</span>` : ''}</td><td>${optText(x, x.key)}</td><td>${x.ok ? '<span class="pill ok">✓</span>' : x.chosen === null || x.chosen === undefined ? '<span class="pill">–</span>' : '<span class="pill no">✗</span>'}</td></tr>`).join(''); };
+  drawItems('');
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawItems(b.dataset.f); };
+  $('#mk').onsubmit = async e => {
+    e.preventDefault(); const m = $('#mkm'); m.textContent = 'กำลังบันทึก… · Saving…';
+    try { const s = await api({action: 'mark', row, writingMark: $('#wm').value, speakingMark: $('#spk').value, finalLevel: $('#fl2').value, notes: $('#nt').value});
+      m.textContent = s.ok ? 'บันทึกแล้ว ✓ · Saved' : 'บันทึกไม่สำเร็จ · Not saved'; if (s.ok) data = await api({action: 'list'}); }
+    catch (err) { m.textContent = 'บันทึกไม่สำเร็จ · Not saved'; }
+  };
+  scrollTo(0, 0);
+}
+
+function route() {
+  if (!data) return;
+  const m = /^#r(\d+)$/.exec(location.hash);
+  if (m) renderDetail(+m[1]).catch(() => {}); else renderList();
+}
+addEventListener('hashchange', route);
+if (pw) load().catch(() => logout());
+}
+</script>
+</body>
+</html>

@@ -11,7 +11,24 @@ function setup() {
   const ss = book(), first = ss.getSheets()[0];
   if (ss.getSheets().length > 3 && first.getLastRow() === 0) ss.deleteSheet(first);
   MailApp.getRemainingDailyQuota();
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('TEACHER_PASSWORD')) props.setProperty('TEACHER_PASSWORD', newPassword());
   Logger.log('Your records sheet: ' + ss.getUrl());
+  Logger.log('Teacher page password: ' + props.getProperty('TEACHER_PASSWORD') + '  (run newTeacherPassword to change it)');
+}
+
+// Run this from the editor to replace the teacher page password.
+function newTeacherPassword() {
+  const pw = newPassword();
+  PropertiesService.getScriptProperties().setProperty('TEACHER_PASSWORD', pw);
+  Logger.log('New teacher page password: ' + pw);
+}
+
+function newPassword() {
+  const c = 'abcdefghjkmnpqrstuvwxyz23456789', b = Utilities.getUuid().replace(/-/g, '');
+  let pw = '';
+  for (let i = 0; i < 12; i++) pw += c[parseInt(b.substr(i * 2, 2), 16) % c.length];
+  return pw.slice(0, 4) + '-' + pw.slice(4, 8) + '-' + pw.slice(8);
 }
 
 const TAB = {registration: 'Registrations', result: 'Results', enrolment: 'Enrolments'};
@@ -32,7 +49,9 @@ const LABEL = {receivedAt: 'Received', id: 'ID', rid: 'Registration ID', name: '
   course: 'Course', mode: 'Mode', times: 'Times', note: 'Note', form: 'Form', total: 'Score', level: 'Level',
   levelNoHelp: 'Level without 50/50', skills: 'Skills', cps: 'Checkpoints', helpers: 'Helpers', writing: 'Writing', answers: 'Answers',
   minutes: 'Minutes per stage', uneven: 'Uneven profile', away: 'Left the page', pasted: 'Pasted text', startedAt: 'Started',
-  finishedAt: 'Finished', summary: 'Summary'};
+  finishedAt: 'Finished', summary: 'Summary', items: 'Item detail'};
+// Kept as text so Sheets does not drop a leading 0 or turn them into dates or numbers.
+const TEXT = {phone: 1, parentContact: 1, lineId: 1, dob: 1, id: 1, rid: 1};
 const SKIP = {type: 1, website: 1, reg: 1, page: 1, sentAt: 1};
 
 function doPost(e) {
@@ -40,6 +59,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.action) return out(teacher(d));
     if (!TAB[d.type] || d.website) return out({ok: false});
     if (d.type === 'result' && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
     d.receivedAt = new Date();
@@ -51,6 +71,59 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- teacher review (password checked here, on Google's server) ---------- */
+function teacher(d) {
+  const cache = CacheService.getScriptCache();
+  const fails = +(cache.get('fails') || 0);
+  if (fails >= 10) return {ok: false, error: 'locked', message: 'Too many wrong passwords. Try again in 15 minutes.'};
+  const pw = PropertiesService.getScriptProperties().getProperty('TEACHER_PASSWORD');
+  if (!pw || String(d.password || '') !== pw) {
+    cache.put('fails', String(fails + 1), 900);
+    Utilities.sleep(800);
+    return {ok: false, error: 'auth'};
+  }
+  if (d.action === 'list') return {ok: true, results: rows('result').map(summary), registrations: rows('registration').length};
+  if (d.action === 'get') {
+    const r = rows('result').find(x => String(x.row) === String(d.row));
+    if (!r) return {ok: false, error: 'not-found'};
+    const reg = rows('registration').filter(x => x['Registration ID'] === r['Registration ID'] || x.ID === r['Registration ID']).pop() || null;
+    return {ok: true, result: r, registration: reg};
+  }
+  if (d.action === 'mark') {
+    const sh = sheet('result');
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    const row = +d.row;
+    if (!(row >= 2 && row <= sh.getLastRow())) return {ok: false, error: 'not-found'};
+    const set = {'Writing mark': d.writingMark, 'Speaking mark': d.speakingMark, 'Final level': d.finalLevel, 'Teacher notes': d.notes, 'Reviewed': new Date()};
+    Object.keys(set).forEach(h => {
+      if (set[h] === undefined) return;
+      let c = head.indexOf(h) + 1;
+      if (!c) { head.push(h); c = head.length; sh.getRange(1, c).setValue(h).setFontWeight('bold').setBackground('#3B1260').setFontColor('#ffffff'); }
+      sh.getRange(row, c).setValue(clean(String(set[h]).slice(0, 5000)));
+    });
+    return {ok: true};
+  }
+  return {ok: false, error: 'unknown-action'};
+}
+
+function rows(type) {
+  const sh = sheet(type), n = sh.getLastRow();
+  if (n < 2) return [];
+  const v = sh.getRange(1, 1, n, sh.getLastColumn()).getValues(), head = v[0];
+  return v.slice(1).map((r, i) => {
+    const o = {row: i + 2};
+    head.forEach((h, j) => { o[h] = r[j] instanceof Date ? r[j].toISOString() : r[j]; });
+    return o;
+  });
+}
+
+function summary(r) {
+  const keep = ['row', 'Received', 'Registration ID', 'Name', 'Nickname', 'Grade', 'Goal', 'Form', 'Score', 'Level', 'Level without 50/50', 'Skills', 'Reviewed', 'Final level', 'Writing mark'];
+  const o = {};
+  keep.forEach(k => { if (r[k] !== undefined) o[k] = r[k]; });
+  return o;
 }
 
 function doGet() { return out({ok: true, service: 'Katz English'}); }
@@ -67,7 +140,7 @@ function write(d) {
     keys.push(k);
     sh.getRange(1, keys.length).setValue(LABEL[k] || k).setFontWeight('bold').setBackground('#3B1260').setFontColor('#ffffff');
   });
-  sh.appendRow(keys.map(k => clean(value(k, d[k]))));
+  sh.appendRow(keys.map(k => { const v = clean(value(k, d[k])); return TEXT[k] && v !== '' && String(v)[0] !== "'" ? "'" + v : v; }));
 }
 
 function value(k, v) {

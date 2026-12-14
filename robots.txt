@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /test/
+Disallow: /teacher.html
 Sitemap: https://lilboomieproductionhouse.github.io/Katz-English/sitemap.xml
