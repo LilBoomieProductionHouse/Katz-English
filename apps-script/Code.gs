@@ -1,35 +1,49 @@
 /**
- * Katz × Korat English: receives website forms and test results,
- * stores them in this Google Sheet, and emails the teacher a copy.
+ * Katz × Korat English: receives website sign-ups, test results and
+ * enrolments, stores them in a Google Sheet, and emails the teacher a copy.
+ * New form fields get their own column automatically, so the website can
+ * change without redeploying this script.
  * Deploy: Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone.
  */
 // Run once from the editor to create the tabs and grant permissions.
 function setup() {
-  Object.keys(SHEETS).forEach(sheet);
+  Object.keys(TAB).forEach(sheet);
   const ss = book(), first = ss.getSheets()[0];
   if (ss.getSheets().length > 3 && first.getLastRow() === 0) ss.deleteSheet(first);
   MailApp.getRemainingDailyQuota();
   Logger.log('Your records sheet: ' + ss.getUrl());
 }
 
-const SHEETS = {
-  registration: ['Received', 'ID', 'Name', 'Nickname', 'Grade', 'Birth year', 'Age', 'Phone', 'LINE', 'Email', 'Goal',
-    'Consent', 'Marketing', 'Minor', 'Parent name', 'Parent contact', 'Parent consent', 'Consent version'],
-  result: ['Received', 'Registration ID', 'Name', 'Nickname', 'Grade', 'Email', 'Goal', 'Form', 'Score', 'Level',
-    'Level without 50/50', 'Skills', 'Checkpoints', 'Helpers', 'Writing', 'Answers', 'Minutes per stage', 'Uneven profile', 'Left the page', 'Pasted text', 'Started', 'Finished', 'Summary'],
-  enrolment: ['Received', 'ID', 'Name', 'Nickname', 'Grade', 'Birth year', 'Age', 'Phone', 'LINE', 'Email', 'Goal',
-    'Course', 'Mode', 'Times', 'Note', 'Consent', 'Marketing', 'Minor', 'Parent name', 'Parent contact', 'Parent consent', 'Consent version'],
-};
 const TAB = {registration: 'Registrations', result: 'Results', enrolment: 'Enrolments'};
+
+// Column order and labels. Any other field is added as a new column at the end.
+const COLS = {
+  registration: ['receivedAt', 'id', 'name', 'nick', 'phone', 'email', 'dob', 'age', 'grade', 'gender', 'school',
+    'lineId', 'instagram', 'tiktok', 'goal', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion'],
+  result: ['receivedAt', 'rid', 'name', 'nick', 'phone', 'email', 'grade', 'goal', 'form', 'total', 'level', 'levelNoHelp', 'skills',
+    'cps', 'helpers', 'writing', 'answers', 'minutes', 'uneven', 'away', 'pasted', 'startedAt', 'finishedAt', 'summary'],
+  enrolment: ['receivedAt', 'id', 'name', 'nick', 'phone', 'email', 'dob', 'age', 'grade', 'gender', 'school', 'lineId', 'instagram', 'tiktok',
+    'goal', 'course', 'mode', 'times', 'note', 'consentData', 'consentMarketing', 'minor', 'parentName', 'parentContact', 'consentParent', 'consentVersion'],
+};
+const LABEL = {receivedAt: 'Received', id: 'ID', rid: 'Registration ID', name: 'Name', nick: 'Nickname', phone: 'Phone', email: 'Email',
+  dob: 'Date of birth', birthYear: 'Birth year', age: 'Age', grade: 'Grade', gender: 'Gender', school: 'School', lineId: 'LINE',
+  instagram: 'Instagram', tiktok: 'TikTok', goal: 'Goal', consentData: 'Consent', consentMarketing: 'Marketing', minor: 'Under 20',
+  parentName: 'Parent name', parentContact: 'Parent contact', consentParent: 'Parent consent', consentVersion: 'Consent version',
+  course: 'Course', mode: 'Mode', times: 'Times', note: 'Note', form: 'Form', total: 'Score', level: 'Level',
+  levelNoHelp: 'Level without 50/50', skills: 'Skills', cps: 'Checkpoints', helpers: 'Helpers', writing: 'Writing', answers: 'Answers',
+  minutes: 'Minutes per stage', uneven: 'Uneven profile', away: 'Left the page', pasted: 'Pasted text', startedAt: 'Started',
+  finishedAt: 'Finished', summary: 'Summary'};
+const SKIP = {type: 1, website: 1, reg: 1, page: 1, sentAt: 1};
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
-    if (!SHEETS[d.type] || d.website) return out({ok: false});
-    const sh = sheet(d.type);
-    sh.appendRow(row(d).map(clean));
+    if (!TAB[d.type] || d.website) return out({ok: false});
+    if (d.type === 'result' && d.reg) ['name', 'nick', 'phone', 'email', 'grade', 'goal'].forEach(k => { if (!d[k] && d.reg[k]) d[k] = d.reg[k]; });
+    d.receivedAt = new Date();
+    write(d);
     notify(d);
     return out({ok: true});
   } catch (err) {
@@ -41,29 +55,34 @@ function doPost(e) {
 
 function doGet() { return out({ok: true, service: 'Katz English'}); }
 
-function row(d) {
-  const r = d.reg || {};
-  const j = x => (x === undefined || x === null) ? '' : (typeof x === 'object' ? JSON.stringify(x) : x);
-  const yn = x => x ? 'yes' : 'no';
-  const now = new Date();
-  if (d.type === 'registration') return [now, d.id, d.name, d.nick, d.grade, d.birthYear, d.age, d.phone, d.lineId, d.email, d.goal,
-    yn(d.consentData), yn(d.consentMarketing), yn(d.minor), d.parentName, d.parentContact, yn(d.consentParent), d.consentVersion];
-  if (d.type === 'enrolment') return [now, d.id, d.name, d.nick, d.grade, d.birthYear, d.age, d.phone, d.lineId, d.email, d.goal,
-    d.course, d.mode, d.times, d.note, yn(d.consentData), yn(d.consentMarketing), yn(d.minor), d.parentName, d.parentContact, yn(d.consentParent), d.consentVersion];
-  return [now, d.rid || r.id, d.name || r.name, d.nick || r.nick, d.grade || r.grade, d.email || r.email, d.goal || r.goal, d.form, d.total,
-    d.level, d.levelNoHelp, j(d.skills), j(d.cps), j(d.helpers), writing(d.writing), j(d.answers), j(d.minutes), j(d.uneven), j(d.away), j(d.pasted), d.startedAt, d.finishedAt, d.summary];
+function write(d) {
+  const sh = sheet(d.type);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const keyOf = {};
+  Object.keys(LABEL).forEach(k => { keyOf[LABEL[k]] = k; });
+  keyOf.Minor = 'minor';
+  const keys = head.map(h => keyOf[h] || h);
+  Object.keys(d).forEach(k => {
+    if (SKIP[k] || keys.indexOf(k) >= 0) return;
+    keys.push(k);
+    sh.getRange(1, keys.length).setValue(LABEL[k] || k).setFontWeight('bold').setBackground('#3B1260').setFontColor('#ffffff');
+  });
+  sh.appendRow(keys.map(k => clean(value(k, d[k]))));
 }
 
-function writing(w) {
-  if (!w) return '';
-  if (typeof w === 'string') return w;
-  return ['part1', 'part2'].filter(k => w[k]).map(k => k.toUpperCase() + ':\n' + (typeof w[k] === 'object' ? (w[k].text || JSON.stringify(w[k])) : w[k])).join('\n\n');
+function value(k, v) {
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'boolean') return v ? 'yes' : 'no';
+  if (k === 'writing' && typeof v === 'object') {
+    return ['part1', 'part2'].filter(p => v[p]).map(p => p.toUpperCase() + ':\n' + (typeof v[p] === 'object' ? (v[p].text || JSON.stringify(v[p])) : v[p])).join('\n\n');
+  }
+  return typeof v === 'object' && !(v instanceof Date) ? JSON.stringify(v) : v;
 }
 
 // Stop spreadsheet formula injection from form text.
 function clean(v) {
   if (typeof v === 'string') { v = v.slice(0, 20000); if (/^[=+\-@]/.test(v)) v = "'" + v; }
-  return v === undefined ? '' : v;
+  return v;
 }
 
 // Works whether the script was opened from the sheet (Extensions > Apps Script)
@@ -84,27 +103,28 @@ function sheet(type) {
   let sh = ss.getSheetByName(TAB[type]);
   if (!sh) {
     sh = ss.insertSheet(TAB[type]);
-    sh.appendRow(SHEETS[type]);
+    const head = COLS[type].map(k => LABEL[k] || k);
+    sh.appendRow(head);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, SHEETS[type].length).setFontWeight('bold').setBackground('#3B1260').setFontColor('#ffffff');
+    sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#3B1260').setFontColor('#ffffff');
   }
   return sh;
 }
 
 function notify(d) {
   const to = Session.getEffectiveUser().getEmail();
-  const r = d.reg || {};
-  const name = d.name || r.name || '(no name)';
+  const name = d.name || '(no name)';
+  const contact = `Phone: ${d.phone || '-'}\nEmail: ${d.email || '-'}\nLINE: ${d.lineId || '-'} · IG: ${d.instagram || '-'} · TikTok: ${d.tiktok || '-'}`;
   let subject, body;
   if (d.type === 'result') {
     subject = `Katz Level Check: ${name} · ${d.level || ''} · ${d.total || ''}/40`;
-    body = (d.summary || JSON.stringify(d, null, 2)) + (r.phone || r.lineId ? `\n\nContact: ${r.phone || ''} ${r.lineId ? 'LINE ' + r.lineId : ''}` : '');
+    body = (d.summary || JSON.stringify(d, null, 2)) + `\n\n${contact}`;
   } else if (d.type === 'enrolment') {
     subject = `New enrolment: ${name} · ${d.course || ''}`;
-    body = `Name: ${name} (${d.nick || ''})\nGrade: ${d.grade}\nPhone: ${d.phone || ''}\nLINE: ${d.lineId || ''}\nEmail: ${d.email || ''}\nGoal: ${d.goal}\nCourse: ${d.course}\nMode: ${d.mode}\nTimes: ${d.times || ''}\nNote: ${d.note || ''}\nUnder 20: ${d.minor ? 'yes, parent ' + d.parentName + ' ' + d.parentContact : 'no'}`;
+    body = `Name: ${name} (${d.nick || ''})\nGrade: ${d.grade || ''}\n${contact}\nGoal: ${d.goal || ''}\nCourse: ${d.course || ''}\nMode: ${d.mode || ''}\nTimes: ${d.times || ''}\nNote: ${d.note || ''}\nUnder 20: ${d.minor ? 'yes, parent ' + d.parentName + ' ' + d.parentContact : 'no'}`;
   } else {
     subject = `New test sign-up: ${name} · ${d.grade || ''}`;
-    body = `Name: ${name} (${d.nick || ''})\nGrade: ${d.grade}\nPhone: ${d.phone || ''}\nLINE: ${d.lineId || ''}\nEmail: ${d.email || ''}\nGoal: ${d.goal}`;
+    body = `Name: ${name} (${d.nick || ''})\nGrade: ${d.grade || ''} · School: ${d.school || '-'}\nDate of birth: ${d.dob || '-'} · Gender: ${d.gender || '-'}\n${contact}\nGoal: ${d.goal || ''}\nUnder 20: ${d.minor ? 'yes, parent ' + d.parentName + ' ' + d.parentContact : 'no'}`;
   }
   body += '\n\nAll records: ' + book().getUrl();
   MailApp.sendEmail(to, subject, body);

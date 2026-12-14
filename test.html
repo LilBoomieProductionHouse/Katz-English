@@ -8,17 +8,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="แบบทดสอบวัดระดับภาษาอังกฤษฟรี 4 ทักษะ รู้ผล CEFR ทันที พร้อมแผนเรียนจากพี่บูม">
+<meta name="theme-color" content="#3B1260">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Katz × Korat English">
+<meta property="og:title" content="วัดระดับภาษาอังกฤษฟรี · Katz × Korat English">
+<meta property="og:description" content="แบบทดสอบวัดระดับภาษาอังกฤษฟรี 4 ทักษะ รู้ผล CEFR ทันที พร้อมแผนเรียนจากพี่บูม">
+<meta property="og:image" content="https://lilboomieproductionhouse.github.io/Katz-English/assets/og.jpg">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lilboomieproductionhouse.github.io/Katz-English/test.html">
+<link rel="apple-touch-icon" href="assets/logo.png">
 <script src="assets/site.js"></script>
 </head>
-<body>
+<body class="has-mbar on-test">
+<a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/logo.png" alt="Katz × Korat logo"><span>Katz × Korat English<small>อังกฤษแมวแมว by พี่บูม</small></span></a>
-  <nav><a href="index.html#courses">คอร์สเรียน</a><a href="index.html#price">ราคา</a><a href="enrol.html">สมัครเรียน</a><a class="cta" href="test.html">วัดระดับฟรี</a></nav>
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="46" height="46"><span>Katz × Korat English<small>อังกฤษแมวแมว by พี่บูม</small></span></a>
+  <a class="hcta" href="test.html">วัดระดับฟรี</a>
+  <button class="menu" aria-expanded="false" aria-controls="nav">เมนู ☰</button>
+  <nav id="nav"><a href="index.html#courses">คอร์สเรียน</a><a href="index.html#price">ราคา</a><a href="index.html#teacher">พี่บูม</a><a href="index.html#faq">คำถาม</a><a href="enrol.html">สมัครเรียน</a><a class="cta" href="test.html">วัดระดับฟรี</a></nav>
 </div></header>
+<main id="main">
 
 <section><div class="wrap narrow">
  <h2>วัดระดับภาษาอังกฤษฟรี</h2>
  <p class="lead">Which Katz cat are you? ทำแบบทดสอบ 4 ด่าน ไวยากรณ์ การอ่าน การฟัง และการเขียน ประมาณ 30–40 นาที รู้ผลทันทีแยกทุกทักษะ และพี่บูมจะได้รับผลของคุณอัตโนมัติ</p>
+ <ol class="flow" aria-label="ขั้นตอน"><li class="on"><b>1</b> ลงทะเบียน 1 นาที</li><li><b>2</b> ทำแบบทดสอบ 30–40 นาที</li><li><b>3</b> รู้ผลทันที</li></ol>
+ <div class="card" id="resume" hidden style="border-color:var(--g);background:#FFFBEA"><h3>ยินดีต้อนรับกลับ <span id="rn"></span>!</h3><p style="margin:0 0 12px">คุณลงทะเบียนไว้แล้วบนเครื่องนี้ ทำแบบทดสอบต่อได้เลย</p><div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn go" id="rgo" href="test/index.html">ทำต่อ →</a><button class="btn ghost" style="color:var(--p)" id="rnew" type="button">ฉันไม่ใช่คนนี้ ลงทะเบียนใหม่</button></div></div>
  <div class="grid" style="margin-bottom:20px">
   <div class="card"><h3>🎧 เตรียมหูฟัง</h3>ด่านการฟังมีเสียง เปิดเสียงหรือใส่หูฟัง</div>
   <div class="card"><h3>🧠 ทำด้วยตัวเอง</h3>ไม่ใช้พจนานุกรม แอปแปล หรือให้คนช่วย ผลจะได้ตรงกับระดับจริง</div>
@@ -26,23 +43,35 @@
  </div>
  <form class="card" id="f" novalidate>
  <h3>ลงทะเบียนก่อนเริ่ม · Register to start</h3>
+ <p class="reqnote"><span class="req">*</span> = ต้องกรอก · required</p>
+ <fieldset><legend>ข้อมูลติดต่อ · Contact</legend>
  <div class="row">
-  <div><label for="name">ชื่อ–นามสกุล · Full name</label><input id="name" name="name" required autocomplete="name"></div>
-  <div><label for="nick">ชื่อเล่น · Nickname <span class="opt">(ไม่บังคับ)</span></label><input id="nick" name="nick"></div>
+  <div><label for="name">ชื่อ–นามสกุล · Full name<span class="req" aria-hidden="true">*</span></label><input id="name" name="name" required autocomplete="name" placeholder="เช่น ณัฐชา ใจดี"></div>
+  <div><label for="nick">ชื่อเล่น · Nickname</label><input id="nick" name="nick" autocomplete="nickname"></div>
  </div>
  <div class="row">
-  <div><label for="grade">ระดับชั้น · Grade</label><select id="grade" name="grade" required><option value="">เลือก · Choose</option><option>ป.1</option><option>ป.2</option><option>ป.3</option><option>ป.4</option><option>ป.5</option><option>ป.6</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option><option>มหาวิทยาลัย / University</option><option>ทำงานแล้ว / Working adult</option><option>อื่น ๆ / Other</option></select></div>
-  <div><label for="by">ปีเกิด · Birth year <span class="opt">(พ.ศ. หรือ ค.ศ.)</span></label><input id="by" name="birthYear" inputmode="numeric" pattern="(19|20|25)[0-9]{2}" maxlength="4" required placeholder="เช่น 2552 หรือ 2009"></div>
+  <div><label for="phone">เบอร์โทร · Phone<span class="req" aria-hidden="true">*</span></label><input id="phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +()-](9, 15)" placeholder="08x xxx xxxx"></div>
+  <div><label for="email">อีเมล · Email<span class="req" aria-hidden="true">*</span></label><input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="name@example.com"></div>
+ </div>
+ </fieldset>
+ <fieldset><legend>เกี่ยวกับคุณ · About you</legend>
+ <div class="row">
+  <div><label for="dob">วันเกิด · Date of birth<span class="req" aria-hidden="true">*</span></label><input id="dob" name="dob" type="date" required min="1940-01-01" max="2022-12-31" autocomplete="bday"></div>
+  <div><label for="grade">ระดับชั้น · Grade<span class="req" aria-hidden="true">*</span></label><select id="grade" name="grade" required autocomplete="off"><option value="">เลือก · Choose</option><option>ป.1</option><option>ป.2</option><option>ป.3</option><option>ป.4</option><option>ป.5</option><option>ป.6</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option><option>มหาวิทยาลัย / University</option><option>ทำงานแล้ว / Working adult</option><option>อื่น ๆ / Other</option></select></div>
  </div>
  <div class="row">
-  <div><label for="phone">เบอร์โทร · Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
-  <div><label for="line">LINE ID <span class="opt">(ไม่บังคับ)</span></label><input id="line" name="lineId"></div>
+  <div><label for="gender">เพศ · Gender</label><select id="gender" name="gender"><option value="">เลือก · Choose</option><option>หญิง / Female</option><option>ชาย / Male</option><option>อื่น ๆ / Other</option><option>ไม่ระบุ / Prefer not to say</option></select></div>
+  <div><label for="school">โรงเรียน / มหาวิทยาลัย / ที่ทำงาน · School</label><input id="school" name="school" autocomplete="organization"></div>
  </div>
  <div class="row">
-  <div><label for="email">อีเมล · Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
-  <div><label for="goal">เป้าหมาย · Goal</label><select id="goal" name="goal" required><option value="">เลือก · Choose</option><option>ติวเกรด / School grades</option><option>TGAT / A-Level / TCAS</option><option>O-NET / สอบเข้า ม.1, ม.4</option><option>IELTS / เรียนต่อต่างประเทศ</option><option>TOEIC / CU-TEP / งาน</option><option>พูดและใช้งานจริง / Everyday English</option></select></div>
+  <div><label for="goal">เป้าหมาย · Goal</label><select id="goal" name="goal"><option value="">เลือก · Choose</option><option>ติวเกรด / School grades</option><option>TGAT / A-Level / TCAS</option><option>O-NET / สอบเข้า ม.1, ม.4</option><option>IELTS / เรียนต่อต่างประเทศ</option><option>TOEIC / CU-TEP / งาน</option><option>พูดและใช้งานจริง / Everyday English</option></select></div>
+  <div><label for="line">LINE ID</label><input id="line" name="lineId" autocapitalize="off"></div>
  </div>
- <p class="fine">ใส่เบอร์โทร อีเมล หรือ LINE อย่างน้อย 1 ช่อง เพื่อให้พี่บูมส่งผลและติดต่อกลับได้</p>
+ <div class="row">
+  <div><label for="ig">Instagram</label><input id="ig" name="instagram" autocapitalize="off" placeholder="@username"></div>
+  <div><label for="tt">TikTok</label><input id="tt" name="tiktok" autocapitalize="off" placeholder="@username"></div>
+ </div>
+ </fieldset>
  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
  <div class="consent">
   <label class="check"><input type="checkbox" name="consentData" required><span>ฉันยินยอมให้ Katz × Korat English เก็บและใช้ข้อมูลข้างต้น และผลแบบทดสอบ (รวมถึงงานเขียน) เพื่อติดต่อ ส่งผล และวางแผนการเรียน ตาม<a href="privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> และถอนความยินยอมได้ทุกเมื่อทาง LINE หรือโทรศัพท์<br><span class="th">I agree that Katz × Korat English may keep and use this information and my test results, including my writing, to contact me, send my results and plan my lessons, as set out in the privacy notice. I can withdraw at any time.</span></span></label>
@@ -64,13 +93,13 @@
 (function(){
  const f=document.getElementById('f'), m=document.getElementById('msg'), b=f.querySelector('button[type=submit]');
  KATZ.bindParent(f);
+ const pc=new URLSearchParams(location.search).get('course'); if(pc&&f.course){ const o=[...f.course.options].find(o=>o.text.startsWith(pc)); if(o) o.selected=true; }
  f.addEventListener('submit', async e=>{
   e.preventDefault();
   const d=KATZ.collect(f);
   if(d.website) return;
-  if(!f.reportValidity()) return;
-  if(!d.phone && !d.email && !d.lineId){ m.className='msg err'; m.textContent='กรุณาใส่เบอร์โทร อีเมล หรือ LINE อย่างน้อย 1 ช่อง · Please give at least one way to contact you.'; m.hidden=false; return; }
-  if(KATZ.age(d.birthYear)===null || KATZ.age(d.birthYear)<3 || KATZ.age(d.birthYear)>99){ m.className='msg err'; m.textContent='ปีเกิดไม่ถูกต้อง · Please check the birth year.'; m.hidden=false; return; }
+  if(!f.checkValidity()){ const bad=f.querySelector(':invalid'); m.className='msg err'; m.textContent='กรอกช่องที่มี * ให้ครบและถูกต้อง · Please complete the fields marked *.'; m.hidden=false; f.classList.add('tried'); bad.focus(); f.reportValidity(); return; }
+  const ag=KATZ.age(d.dob); if(ag===null || ag<4 || ag>90){ m.className='msg err'; m.textContent='กรุณาตรวจวันเกิดอีกครั้ง · Please check the date of birth.'; m.hidden=false; f.dob.focus(); return; }
   delete d.website; d.id=KATZ.id();
   b.disabled=true; m.hidden=true;
   localStorage.setItem('katz-reg', JSON.stringify(d));
@@ -78,10 +107,19 @@
   location.href='test/index.html?rid='+encodeURIComponent(d.id)+'&name='+encodeURIComponent(d.name)+'&nick='+encodeURIComponent(d.nick||'')+'&grade='+encodeURIComponent(d.grade)+'&goal='+encodeURIComponent(d.goal)+'&email='+encodeURIComponent(d.email||'');
  });
 })();
-</script><footer><div class="wrap">
+</script><script>
+{const r=(()=>{try{return JSON.parse(localStorage.getItem('katz-reg')||'null')}catch(e){return null}})();
+ if(r&&r.id){const c=document.getElementById('resume');document.getElementById('rn').textContent=r.nick||r.name||'';
+  document.getElementById('rgo').href='test/index.html?rid='+encodeURIComponent(r.id)+'&name='+encodeURIComponent(r.name||'')+'&nick='+encodeURIComponent(r.nick||'')+'&grade='+encodeURIComponent(r.grade||'')+'&goal='+encodeURIComponent(r.goal||'')+'&email='+encodeURIComponent(r.email||'');
+  c.hidden=false;document.getElementById('rnew').onclick=()=>{try{localStorage.removeItem('katz-reg')}catch(e){}c.hidden=true;document.getElementById('name').focus()};}}
+</script></main>
+<a class="fab" href="https://line.me/ti/p/0PMoLnliS-" aria-label="แชท LINE กับพี่บูม">LINE</a>
+<div class="mbar"><a class="btn line" href="https://line.me/ti/p/0PMoLnliS-">ทัก LINE</a><a class="btn go" href="test.html">วัดระดับฟรี</a></div>
+<footer><div class="wrap">
   <div><b>Katz × Korat English · อังกฤษแมวแมว</b><br>เรียนออนไลน์ทั่วประเทศ หรือที่ร้าน Katz × Korat ตลาดโคกสูง โคราช</div>
   <div>โทร <a href="tel:0653299193">065 329 9193</a><br>LINE <a href="https://line.me/ti/p/0PMoLnliS-">boombalmkub</a></div>
-  <div><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a></div>
+  <div><a href="index.html#courses">คอร์สเรียน</a> · <a href="index.html#price">ราคา</a> · <a href="enrol.html">สมัครเรียน</a> · <a href="test.html">วัดระดับฟรี</a><br><a href="privacy.html">นโยบายความเป็นส่วนตัว (PDPA)</a><br><span style="opacity:.7">© 2026 Katz × Korat English</span></div>
 </div></footer>
+<script>{const b=document.querySelector('.menu'),n=document.getElementById('nav');b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};n.onclick=e=>{if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded',false)}}}</script>
 </body>
 </html>

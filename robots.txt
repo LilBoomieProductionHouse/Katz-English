@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /test/
+Sitemap: https://lilboomieproductionhouse.github.io/Katz-English/sitemap.xml

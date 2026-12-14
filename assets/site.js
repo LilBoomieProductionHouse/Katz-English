@@ -31,29 +31,31 @@ KATZ.id = function () {
   return 'K' + Date.now().toString(36).toUpperCase().slice(-5) + Array.from(a, b => (b % 36).toString(36)).join('').toUpperCase();
 };
 
-// Age from a birth year (Buddhist or Christian era).
-KATZ.age = function (y) {
-  y = +y; if (!y) return null;
-  if (y > 2400) y -= 543;
-  return new Date().getFullYear() - y;
+// Age in whole years from a date of birth (yyyy-mm-dd; a Buddhist-era year is converted).
+KATZ.age = function (dob) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob || ''); if (!m) return null;
+  let y = +m[1]; if (y > 2400) y -= 543;
+  const now = new Date(); let a = now.getFullYear() - y;
+  if (now.getMonth() + 1 < +m[2] || (now.getMonth() + 1 === +m[2] && now.getDate() < +m[3])) a--;
+  return a;
 };
 
 // Show the parent-consent block when the student is under 20 (Thai PDPA, section 20).
 KATZ.bindParent = function (form) {
-  const by = form.querySelector('[name=birthYear]'), box = form.querySelector('.parent');
+  const by = form.querySelector('[name=dob]'), box = form.querySelector('.parent');
   const upd = () => {
     const a = KATZ.age(by.value), minor = a !== null && a < 20;
     box.hidden = !minor;
     box.querySelectorAll('input').forEach(i => { i.required = minor && i.dataset.req !== undefined; });
   };
-  by.addEventListener('input', upd); upd();
+  by.addEventListener('input', upd); by.addEventListener('change', upd); upd();
 };
 
 KATZ.collect = function (form) {
   const d = {};
   new FormData(form).forEach((v, k) => { d[k] = typeof v === 'string' ? v.trim() : v; });
   form.querySelectorAll('input[type=checkbox]').forEach(c => { d[c.name] = c.checked; });
-  d.age = KATZ.age(d.birthYear);
+  d.age = KATZ.age(d.dob);
   d.minor = d.age !== null && d.age < 20;
   d.consentVersion = KATZ.CONSENT_VERSION;
   return d;
