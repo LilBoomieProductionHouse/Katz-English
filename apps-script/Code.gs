@@ -158,7 +158,12 @@ function teacher(d) {
   return {ok: false, error: 'unknown-action'};
 }
 
+const ROWS_ = {};
 function rows(type) {
+  if (ROWS_[type]) return ROWS_[type];
+  return (ROWS_[type] = rows_(type));
+}
+function rows_(type) {
   const sh = sheet(type), n = sh.getLastRow();
   if (n < 2) return [];
   const v = sh.getRange(1, 1, n, sh.getLastColumn()).getValues(), head = v[0];
@@ -188,16 +193,19 @@ function student(d) {
 }
 
 // ---------- accounts: salted password hashes in Script Properties, signed session tokens ----------
+let SECRET_ = null;
 function secret() {
+  if (SECRET_) return SECRET_;
   const P = PropertiesService.getScriptProperties();
   let s = P.getProperty('SECRET');
   if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); P.setProperty('SECRET', s); }
-  return s;
+  return (SECRET_ = s);
 }
 function b64(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
 function hashPw(salt, pw) {
   let h = salt + '|' + String(pw);
-  for (let i = 0; i < 300; i++) h = b64(Utilities.computeHmacSha256Signature(h, secret() + salt));
+  const key = secret() + salt;
+  for (let i = 0; i < 300; i++) h = b64(Utilities.computeHmacSha256Signature(h, key));
   return h;
 }
 function getAcct(id) { const v = PropertiesService.getScriptProperties().getProperty('acct_' + String(id).toUpperCase()); return v ? JSON.parse(v) : null; }
@@ -314,6 +322,7 @@ function progress(d) {
     const v = sh.getRange(2, 1, n - 1, keys.length).getValues();
     for (let i = v.length - 1; i >= 0; i--) if (String(v[i][ri]).replace(/^'/, '') === String(d.rid) && String(v[i][si]) === String(d.subject)) { row = i + 2; break; }
   }
+  delete ROWS_.progress;
   if (!row) { sh.appendRow(keys.map(k => { const x = clean(value(k, d[k])); return TEXT[k] && x !== '' ? "'" + x : x; })); return; }
   keys.forEach((k, j) => { if (d[k] !== undefined && k !== 'rid') sh.getRange(row, j + 1).setValue(clean(value(k, d[k]))); });
 }
@@ -333,6 +342,7 @@ function write(d) {
     sh.getRange(1, keys.length).setValue(LABEL[k] || k).setFontWeight('bold').setBackground('#3B1260').setFontColor('#ffffff');
   });
   sh.appendRow(keys.map(k => { const v = clean(value(k, d[k])); return TEXT[k] && v !== '' && String(v)[0] !== "'" ? "'" + v : v; }));
+  delete ROWS_[d.type];
 }
 
 function value(k, v) {
